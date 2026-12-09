@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "./client";
@@ -31,7 +31,7 @@ export async function queryLaw(pageid: number): Promise<Law | null> {
   const linked = { pageid: law.pageid, displayTitle: law.displayTitle, year: law.year, refs: citation.refs };
   const [provisions, faults, cites, citedBy, publications] = await Promise.all([
     db.select().from(provision).where(eq(provision.pageid, pageid)).orderBy(asc(provision.ordinal)),
-    db.select().from(fault).where(eq(fault.pageid, pageid)),
+    db.select().from(fault).where(eq(fault.pageid, pageid)).orderBy(sql`rowid`),
     db.select(linked).from(citation).innerJoin(law, eq(law.pageid, citation.toPageid))
       .where(eq(citation.fromPageid, pageid)).orderBy(desc(citation.refs), asc(law.displayTitle)),
     db.select(linked).from(citation).innerJoin(law, eq(law.pageid, citation.fromPageid))
