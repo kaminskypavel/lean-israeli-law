@@ -12,6 +12,7 @@ Outputs:
                          borrowed from another law, checked against that law's value
   src/Book/README.md, src/Book/index/*.md   the title index, one page per first letter
   data/results/*.csv, data/results/summary.json
+  data/raw/explorer.db   the same data as one sqlite file for the web viewer (tools/export_db.py)
 """
 import bisect
 import collections
@@ -24,10 +25,12 @@ import shutil
 import sys
 import unicodedata
 
+import export_db
 from wikitext import base, document, lost_words, norm, parse, title_of, year_of
 
 BOOK = "src/Book"  # the generated Lean library (lakefile srcDir is src)
 RESULTS = "data/results"
+EXPLORER_DB = "data/raw/explorer.db"  # the web viewer's database, never committed
 
 CHUNK = 400            # list elements per Lean definition
 CROSS_WEIGHT = 2000    # cross references and borrowed definitions per Cross shard
@@ -426,6 +429,7 @@ def main():
     check_coverage(out)
     write_book(laws, keys, out)
     write_results(rows, stats)
+    export_db.write_export(out, rows, stats, EXPLORER_DB, export_db.output_digest([BOOK, RESULTS]))
     print(json.dumps(stats, ensure_ascii=False))
 
 
