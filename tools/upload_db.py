@@ -2,8 +2,10 @@
 
 It refuses unless the database came from the committed, proved run: a clean
 working tree, meta stats equal to data/results/summary.json, the meta digest
-equal to the checked-out src/Book and data/results, a green `build` run on
-GitHub for HEAD, and no leftover journal beside the file. Then it creates a
+equal to the checked-out src/Book and data/results, a local proof record
+(data/proof.json, written by `tools/build_serial.py --all` and committed) for
+exactly the checked-out Lean sources, and no leftover journal beside the file. CI does not
+build the book, so that record is the proof. Then it creates a
 new database (Turso cannot shrink one, so every refresh is a new database),
 mints a read-only token, and prints the two values for the Vercel environment.
 It never deletes a database and never writes to Vercel.
@@ -18,6 +20,7 @@ import os
 import subprocess
 import sys
 
+import build_serial
 import export_db
 from generate import BOOK, RESULTS
 from generate import EXPLORER_DB as DB
@@ -25,7 +28,7 @@ from generate import EXPLORER_DB as DB
 SUMMARY = f"{RESULTS}/summary.json"
 
 
-def check_ready(meta, summary, digest, tree_clean, ci_green, journal_bytes):
+def check_ready(meta, summary, digest, tree_clean, proof, proof_digest, journal_bytes):
     """Every reason to refuse the upload; an empty list means ready."""
     reasons = []
     stats = {k: v for k, v in meta.items() if k != "digest"}
@@ -36,8 +39,10 @@ def check_ready(meta, summary, digest, tree_clean, ci_green, journal_bytes):
         reasons.append("the database came from another run: its digest differs from src/Book and data/results")
     if not tree_clean:
         reasons.append("the working tree is not clean")
-    if not ci_green:
-        reasons.append("no successful CI build run for HEAD on GitHub")
+    if proof is None:
+        reasons.append(f"no proof record: run `uv run tools/build_serial.py --all` ({build_serial.PROOF})")
+    elif proof.get("digest") != proof_digest:
+        reasons.append("the proof record is for other Lean sources: rerun `uv run tools/build_serial.py --all`")
     if journal_bytes:
         reasons.append(f"a {journal_bytes}-byte journal sits beside {DB}; close every reader and regenerate")
     return reasons
@@ -50,10 +55,10 @@ def run(*cmd):
 def gather():
     head = run("git", "rev-parse", "HEAD")
     try:
-        runs = json.loads(run("gh", "run", "list", "--workflow", "build.yml", "--commit", head,
-                              "--status", "success", "--json", "databaseId"))
-    except subprocess.CalledProcessError:  # not pushed yet, or the workflow is unknown to GitHub
-        runs = []
+        with open(build_serial.PROOF) as f:
+            proof = json.load(f)
+    except FileNotFoundError:
+        proof = None
     try:
         journal_bytes = os.path.getsize(DB + "-wal")
     except FileNotFoundError:
@@ -62,7 +67,8 @@ def gather():
         summary = json.load(f)
     return head, dict(meta=export_db.read_meta(DB), summary=summary,
                       digest=export_db.output_digest([BOOK, RESULTS]),
-                      tree_clean=run("git", "status", "--porcelain") == "", ci_green=bool(runs),
+                      tree_clean=run("git", "status", "--porcelain") == "",
+                      proof=proof, proof_digest=build_serial.proof_digest(),
                       journal_bytes=journal_bytes)
 
 

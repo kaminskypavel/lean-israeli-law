@@ -137,13 +137,14 @@ The hosted site runs on Vercel with root directory `src/viewer` and three enviro
 
 To refresh the site's data:
 
-1. Regenerate (see Rebuild), commit, push, and wait for CI's `build` run to pass for that commit. If the dump is
-   new, update its date in the site footer ([`src/viewer/app/layout.tsx`](src/viewer/app/layout.tsx)) and under
-   Limits below.
+1. Regenerate (see Rebuild) and prove the book: `uv run tools/build_serial.py --all`. A run that succeeds writes
+   [`data/proof.json`](data/proof.json): the toolchain, the module count and a digest of every Lean source it proved.
+   Commit it with the regenerated files. If the dump is new, update its date in the site footer
+   ([`src/viewer/app/layout.tsx`](src/viewer/app/layout.tsx)) and under Limits below.
 2. `uv run tools/upload_db.py`. It refuses unless the working tree is clean, the database matches
-   `data/results/summary.json` and the committed Lean and results files, and CI passed for `HEAD`. Then it creates a
-   new Turso database from the file (Turso cannot shrink a database, so every refresh is a new one) and prints
-   `TURSO_DATABASE_URL` and a read-only `TURSO_AUTH_TOKEN`.
+   `data/results/summary.json` and the committed Lean and results files, and `data/proof.json` matches the Lean
+   sources exactly. Then it creates a new Turso database from the file (Turso cannot shrink a database, so every
+   refresh is a new one) and prints `TURSO_DATABASE_URL` and a read-only `TURSO_AUTH_TOKEN`.
 3. Set both in the Vercel project, Preview first, then Production. Redeploy with the ignored build step turned off
    (a switch in the Redeploy dialog), because the commit may not touch `src/viewer`.
 4. When the new production deployment is Ready and its home page numbers match `data/results/summary.json`, delete

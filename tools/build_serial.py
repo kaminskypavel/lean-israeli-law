@@ -4,7 +4,10 @@
 book has crashed a laptop. This script never runs two builds at once: it walks
 the import closure of the modules named, and builds each module only after all
 its imports, with one `lake build <module>` at a time. It records the seconds
-and peak memory of each build in .cache/build-times.csv.
+and peak memory of each build in .cache/build-times.csv. A whole-book run that
+succeeds writes data/proof.json, the record to commit and the one
+tools/upload_db.py requires: the toolchain, the module count and the digest of
+every Lean source it proved, so any later change voids it.
 
   python3 tools/build_serial.py Book.Cross.C003      # the shard and its whole closure
   python3 tools/build_serial.py --all                # the whole book, one module at a time
@@ -19,6 +22,8 @@ built count; a module that was already up to date is logged but not fitted.
 """
 import argparse
 import csv
+import datetime
+import json
 import os
 import random
 import re
@@ -27,7 +32,27 @@ import subprocess
 import sys
 import time
 
+import export_db
+
 LOG = ".cache/build-times.csv"
+PROOF = "data/proof.json"
+# Everything a full build depends on: the sources, the toolchain and the build config.
+PROVED = ["src/IlLaw.lean", "src/IlLaw", "src/Book", "lean-toolchain", "lakefile.toml", "lake-manifest.json"]
+
+
+def proof_digest():
+    return export_db.tree_digest(PROVED)
+
+
+def write_proof(modules):
+    os.makedirs(os.path.dirname(PROOF), exist_ok=True)
+    with open("lean-toolchain") as f:
+        lean = f.read().strip()
+    with open(PROOF, "w") as f:
+        json.dump(dict(lean=lean, modules=modules, digest=proof_digest(),
+                       finished=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")),
+                  f, indent=2)
+        f.write("\n")
 IMPORT = re.compile(r"^import\s+(\S+)", re.M)
 
 
@@ -161,7 +186,11 @@ def main(argv=None):
         modules = sample(*book_modules())
     if not modules:
         ap.error("name modules, or use --all, --sample or --project")
-    return build(modules, a.lake)
+    code = build(modules, a.lake)
+    if a.all and code == 0:
+        write_proof(len(closure(modules)))
+        print(f"proved: wrote {PROOF}; commit it")
+    return code
 
 
 if __name__ == "__main__":

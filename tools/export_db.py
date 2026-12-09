@@ -45,21 +45,29 @@ CREATE INDEX publication_law ON publication (pageid, ordinal);
 """
 
 
-def output_digest(roots):
-    """sha256 over this exporter's source and every file under the given directories
-    (paths and contents), so a database from an older exporter no longer matches."""
-    h = hashlib.sha256()
-    with open(__file__, "rb") as f:
-        h.update(f.read() + b"\0")
+def tree_digest(roots, h=None):
+    """sha256 over every given file and every file under the given directories:
+    paths and contents. A root that does not exist adds nothing."""
+    h = h or hashlib.sha256()
     for root in roots:
         parent = os.path.dirname(os.path.abspath(root))
-        files = sorted(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs)
+        files = [root] if os.path.isfile(root) else sorted(
+            os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs)
         for path in files:
             h.update(os.path.relpath(path, parent).encode() + b"\0")
             with open(path, "rb") as f:
                 h.update(f.read())
             h.update(b"\0")
     return h.hexdigest()
+
+
+def output_digest(roots):
+    """tree_digest of the given roots, seeded with this exporter's source, so a
+    database from an older exporter no longer matches."""
+    h = hashlib.sha256()
+    with open(__file__, "rb") as f:
+        h.update(f.read() + b"\0")
+    return tree_digest(roots, h)
 
 
 def read_meta(path):

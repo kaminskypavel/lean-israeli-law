@@ -1,4 +1,5 @@
 import csv
+import json
 import os
 import sys
 import tempfile
@@ -54,6 +55,30 @@ class BuildSerialTest(unittest.TestCase):
             rows = list(csv.DictReader(f))
         self.assertEqual([r["module"] for r in rows], ["Book.B", "Book.C", "Book.A"])
         self.assertTrue(all(r["ok"] == "1" and r["built"] == "1" for r in rows))
+
+    def test_whole_book_writes_a_proof_record_that_follows_the_sources(self):
+        with open("src/IlLaw.lean", "w") as f:
+            f.write("")
+        with open("lean-toolchain", "w") as f:
+            f.write("leanprover/lean4:v4.23.0\n")
+        self.write("Book.L1", "import IlLaw\n")
+        self.write("Book.Cross.C001", "import Book.L1\n")
+        with open("fake.py", "w") as f:
+            f.write(FAKE_LAKE)
+        self.assertEqual(build_serial.main(["--all", "--lake", f"{sys.executable} fake.py"]), 0)
+        with open(build_serial.PROOF) as f:
+            proof = json.load(f)
+        self.assertEqual((proof["lean"], proof["modules"], proof["digest"]),
+                         ("leanprover/lean4:v4.23.0", 3, build_serial.proof_digest()))
+        self.write("Book.L1", "import IlLaw\n-- changed\n")
+        self.assertNotEqual(proof["digest"], build_serial.proof_digest())
+
+    def test_a_partial_build_writes_no_proof_record(self):
+        self.write("Book.B", "")
+        with open("fake.py", "w") as f:
+            f.write(FAKE_LAKE)
+        self.assertEqual(build_serial.main(["Book.B", "--lake", f"{sys.executable} fake.py"]), 0)
+        self.assertFalse(os.path.exists(build_serial.PROOF))
 
     def test_sample_takes_largest_laws_and_heaviest_shards(self):
         for n in range(40):
