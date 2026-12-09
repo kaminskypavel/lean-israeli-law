@@ -1,0 +1,8 @@
+.lake/
+.cache/
+data/raw/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+docs/plans/

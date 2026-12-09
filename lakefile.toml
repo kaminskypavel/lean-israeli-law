@@ -1,0 +1,9 @@
+name = "israeli-law-check"
+version = "0.1.0"
+defaultTargets = ["IlLaw"]
+
+[[lean_lib]]
+name = "IlLaw"
+
+[[lean_lib]]
+name = "Gen"
