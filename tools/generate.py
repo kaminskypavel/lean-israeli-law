@@ -22,107 +22,17 @@ Outputs:
 """
 import collections
 import csv
-import html
 import json
 import os
 import re
 import sys
 
+from wikitext import base, norm, parse, title_of
+
 CHUNK = 400            # list elements per Lean definition
 SHARD_WEIGHT = 6000    # anchors + references per Laws shard
 CROSS_WEIGHT = 4000    # cross references per Cross shard
-ID_ATTR = re.compile(r"""\bid\s*=\s*(?:"([^"]+)"|'([^']+)')""")
 INTERWIKI = re.compile(r"^(w|ויקיפדיה|wikt|ויקימילון|s|ויקיטקסט|en|ar|d|commons|קטגוריה|category|קובץ|file|תמונה|image):", re.I)
-
-
-# ---------------------------------------------------------------- parsing
-
-def templates(text):
-    """Yield (name, positional params, named params) for every {{ח:...}} in order,
-    nested ones included (each occurrence is parsed on its own)."""
-    i = 0
-    while True:
-        i = text.find("{{ח:", i)
-        if i < 0:
-            return
-        j, depth, parts, cur = i + 2, 1, [], []
-        while j < len(text) and depth:
-            if text.startswith("{{", j):
-                depth += 1
-                cur.append("{{")
-                j += 2
-            elif text.startswith("}}", j):
-                depth -= 1
-                if depth:
-                    cur.append("}}")
-                j += 2
-            elif text[j] == "|" and depth == 1:
-                parts.append("".join(cur))
-                cur = []
-                j += 1
-            else:
-                cur.append(text[j])
-                j += 1
-        parts.append("".join(cur))
-        name = parts[0][2:].strip()  # drop "ח:"
-        pos, named = [], {}
-        for p in parts[1:]:
-            k, eq, v = p.partition("=")
-            if eq and re.fullmatch(r"[\w֐-׿ ]+", k.strip()):
-                named[k.strip()] = v.strip()
-            else:
-                pos.append(p.strip())
-        yield name, pos, named
-        i += 4
-
-
-def norm(anchor):
-    """Anchor or title as the wiki compares it: entities decoded, underscores are
-    spaces, whitespace collapsed."""
-    return re.sub(r"\s+", " ", html.unescape(anchor).replace("_", " ")).strip()
-
-
-def base(anchor):
-    """A reference to a subsection, "סעיף 5(ב)", points at section 5."""
-    return norm(re.sub(r"\(.*$", "", anchor))
-
-
-def parse(wikitext):
-    """Anchors (in order, first occurrence) and references of one law."""
-    anchors, seen = [], set()
-    internal, external = [], []
-    site = "פתיח"
-
-    def add(a):
-        a = norm(a)
-        if a and a not in seen:
-            seen.add(a)
-            anchors.append(a)
-        return a
-
-    for m in ID_ATTR.finditer(wikitext):
-        add(m.group(1) or m.group(2))
-    for name, pos, named in templates(wikitext):
-        if name == "סעיף" and pos:
-            site = add(f"סעיף {pos[0]}") or site
-        elif name.startswith("קטע") and pos and pos[0]:
-            site = add(pos[0]) or site
-        if "עוגן" in named:
-            a = add(named["עוגן"])
-            if name == "סעיף*" and a:
-                site = a
-        if name == "פנימי" and pos:
-            internal.append((site, pos[0]))
-        elif name == "חיצוני" and pos:
-            external.append((site, pos[0]))
-    return anchors, internal, external
-
-
-def title_of(wikitext, fallback):
-    for name, pos, _ in templates(wikitext):
-        if name == "כותרת" and pos:
-            return re.sub(r"\{\{[^{}]*\}\}|\[\[|\]\]|'''", "", pos[0]).strip()
-    return fallback
 
 
 # ---------------------------------------------------------------- Lean output

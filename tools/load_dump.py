@@ -1,7 +1,8 @@
 """Extract the Open Law Book from a Hebrew Wikisource dump.
 
-Input: .cache/hewikisource-pages-articles.xml.bz2
-  (https://dumps.wikimedia.org/hewikisource/latest/hewikisource-latest-pages-articles.xml.bz2)
+Input: .cache/hewikisource-pages-articles.xml.bz2, the Hebrew Wikisource dump of
+  2026-12-01 (https://dumps.wikimedia.org/hewikisource/20261201/), checked against
+  its pinned sha1 before anything is read
 Output:
   data/raw/laws.jsonl   every main-namespace page whose text opens with {{ח:התחלה}}:
                         {pageid, title, revid, timestamp, redirects, wikitext} (gitignored)
@@ -11,16 +12,28 @@ Output:
 """
 import bz2
 import csv
+import hashlib
 import json
 import os
 import sys
 import xml.etree.ElementTree as ET
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else ".cache/hewikisource-pages-articles.xml.bz2"
+SHA1 = "eba4d4c32f4cc1a87ecd2d63ff19add65305aa94"
 MARK = "{{ח:התחלה}}"
 
 
+def check_sha1(path):
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    if h.hexdigest() != SHA1:
+        sys.exit(f"{path}: sha1 {h.hexdigest()}, expected {SHA1} (the 2026-12-01 dump)")
+
+
 def main():
+    check_sha1(SRC)
     laws, titles, redirects = [], [], {}
     ns = ""
     with bz2.open(SRC, "rb") as f:
