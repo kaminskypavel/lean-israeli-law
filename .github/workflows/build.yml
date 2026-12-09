@@ -1,0 +1,21 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python tests
+        run: python3 -m unittest discover -s tests
+
+      # Builds the hand-written library and the whole law book, warnings as errors.
+      # The .lake cache is restored first, so unchanged modules are not rebuilt.
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "IlLaw Book --wfail"
