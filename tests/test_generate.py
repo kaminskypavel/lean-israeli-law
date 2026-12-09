@@ -62,6 +62,7 @@ class GenerateTest(unittest.TestCase):
         text = generate.law_module(out["חוק לדוגמה"])
         self.assertIn('externalFaults keys law_1 = [\n    ("סעיף 1", "חוק הירושה")\n  ]', text)
         self.assertEqual(stats["external_faults"], 1)
+        self.assertIn(("סעיף 1", "חוק הירושה", 1), out["חוק לדוגמה"]["ext_refs"])  # sorts between the two keys
 
     def test_borrow_from_a_missing_law_is_one_external_fault(self):
         page = LAW_X.replace("מי שמועסק בשכר", "כהגדרתו ב{{ח:חיצוני|חוק Y#סעיף 1|חוק Y}}")

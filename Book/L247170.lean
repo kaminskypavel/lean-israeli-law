@@ -15,8 +15,8 @@ open IlLaw
 noncomputable section
 
 def law_247170_externalRefs : List (String × String × Nat) := [
-  ("פתיח", "מגילת העצמאות של מדינת ישראל", 6204),
-  ("פתיח", "הצהרת בלפור", 6204)
+  ("פתיח", "מגילת העצמאות של מדינת ישראל", 1832),
+  ("פתיח", "הצהרת בלפור", 354)
 ]
 
 def law_247170_provisions : List Provision := [

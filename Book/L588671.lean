@@ -82,7 +82,7 @@ def law_588671_anchors_6 : List String := [
 ]
 
 def law_588671_externalRefs : List (String × String × Nat) := [
-  ("חלק ב", "פקודת בנים ערים", 6204)
+  ("חלק ב", "פקודת בנים ערים", 1865)
 ]
 
 def law_588671_provisions : List Provision := [

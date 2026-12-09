@@ -6531,6 +6531,9 @@ def keys : Table := ⟨79, [
     keys_78
   ]⟩
 
+/-- The index is sorted, so a law that sorts between two neighboring keys is no key. -/
+theorem keys_sorted : keys.sorted = true := by decide +kernel
+
 end
 
 end IlLaw.Book

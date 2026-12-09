@@ -34,7 +34,7 @@ def law_359305_internalRefs : List (String × String × Nat) := [
 ]
 
 def law_359305_externalRefs : List (String × String × Nat) := [
-  ("סעיף 2", "צו חסינויות וזכויות (הכוח הרב-לאומי)", 6204)
+  ("סעיף 2", "צו חסינויות וזכויות (הכוח הרב-לאומי)", 2565)
 ]
 
 def law_359305_provisions : List Provision := [

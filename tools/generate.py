@@ -13,6 +13,7 @@ Outputs:
   Book/README.md, Book/index/*.md   the title index, one page per first letter
   results/*.csv, results/summary.json
 """
+import bisect
 import collections
 import csv
 import json
@@ -174,7 +175,9 @@ def index_module(keys):
             "import IlLaw.Basic\n\n"
             "/-! The corpus key index: the page title of every law in the Open Law Book, sorted. -/\n\n"
             "namespace IlLaw.Book\nopen IlLaw\n\nnoncomputable section\n\n" + d +
-            f"def keys : Table := {e}\n\n" + FOOTER)
+            f"def keys : Table := {e}\n\n"
+            "/-- The index is sorted, so a law that sorts between two neighboring keys is no key. -/\n"
+            "theorem keys_sorted : keys.sorted = true := by decide +kernel\n\n" + FOOTER)
 
 
 def cross_shards(laws, out):
@@ -304,7 +307,7 @@ def analyze(laws, all_titles):
             stats["external"] += 1
             hit = resolve.get(law)
             if hit is None:
-                ext_refs.append((site, law, len(keys)))
+                ext_refs.append((site, law, bisect.bisect_left(keys, law)))  # where it would sort
                 ext_faults.append((site, law))
                 kind = "page-outside-open-law-book" if law in all_titles else "no-such-page"
                 rows["external"].append([title, site, law, kind])

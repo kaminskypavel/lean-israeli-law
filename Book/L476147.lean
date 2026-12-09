@@ -51,7 +51,7 @@ def law_476147_internalRefs : List (String × String × Nat) := [
 
 def law_476147_externalRefs : List (String × String × Nat) := [
   ("סעיף 1", "צו בדבר הוראות ביטחון (יהודה והשומרון)", 2050),
-  ("סעיף 2", "תקנון המועצות האזוריות (יהודה ושומרון)", 6204)
+  ("סעיף 2", "תקנון המועצות האזוריות (יהודה ושומרון)", 2996)
 ]
 
 def law_476147_provisions : List Provision := [

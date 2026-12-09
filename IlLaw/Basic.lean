@@ -12,7 +12,10 @@ every count in `results/`. Core Lean only, no Mathlib.
 The design follows `lean-canadian-law` (which follows Lexifina's
 `lean-us-law`): a reference carries the position its target should
 hold in the list it must be found in, and the check is one list
-lookup and one string comparison per reference.
+lookup and one string comparison per resolved reference. Only when that
+position does not hold the target is the whole list searched, so a
+reference counts as a fault only when its target is nowhere in the list:
+every fault the kernel proves is an absence, not a wrong position.
 -/
 
 namespace IlLaw
@@ -33,6 +36,32 @@ def Table.get? (t : Table) (p : Nat) : Option String :=
 
 /-- The entries in order. -/
 def Table.toList (t : Table) : List String := t.buckets.flatten
+
+/-- Whether `s` is an entry of the table, anywhere. -/
+def Table.contains (t : Table) (s : String) : Bool := t.buckets.any (·.contains s)
+
+/-- Whether `a` sorts before `b`: character codes compared in order, as
+    Python sorts strings. A `Bool` function on character codes, so the kernel
+    runs it on its built-in number comparisons (deciding `String`'s `<`
+    builds proofs and does not scale to the corpus index). -/
+def strLt (a b : String) : Bool := go a.data b.data
+where
+  go : List Char → List Char → Bool
+    | [], [] => false
+    | [], _ :: _ => true
+    | _ :: _, [] => false
+    | c :: cs, d :: ds => if Nat.beq c.toNat d.toNat then go cs ds else Nat.blt c.toNat d.toNat
+
+/-- Whether the entries are in strictly increasing order. -/
+def Table.sorted (t : Table) : Bool :=
+  let l := t.toList
+  (l.zip l.tail).all fun (a, b) => strLt a b
+
+/-- Whether `s` sorts strictly between entries `p - 1` and `p`, where entry
+    `p - 1` exists unless `p` is 0 and entry `p` may be past the end. In a
+    sorted table this proves `s` is no entry at all, with two comparisons. -/
+def Table.absentAt (t : Table) (s : String) (p : Nat) : Bool :=
+  (p == 0 || (t.get? (p - 1)).any fun k => strLt k s) && (t.get? p).all fun k => strLt s k
 
 /-- What a provision is.
     - `preamble`: the text before the first heading or section.
@@ -90,8 +119,9 @@ structure Publication where
       "סעיף 5(ב)" cites "סעיף 5"), and its position in `anchors`, or
       the number of anchors when absent.
     - `externalRefs`: `{{ח:חיצוני|LAW}}` as (site, law key, key number)
-      in the corpus key index. A site is the label of the citing
-      section, or "פתיח" before the first section.
+      in the corpus key index, or, for a law outside the index, the number
+      where it would sort. A site is the label of the citing section, or
+      "פתיח" before the first section.
     - `provisions`, `definitions`, `publications`: the document. -/
 structure Law where
   key : String
@@ -106,17 +136,25 @@ structure Law where
   publications : List Publication
   deriving Repr
 
-/-- Internal references whose cited anchor is not in this law:
-    the anchor number carried must hold exactly the anchor cited. -/
+/-- Internal references whose cited anchor is not in this law: the anchor
+    number carried holds a different anchor, and no anchor of the law is the
+    one cited. -/
 def internalFaults (l : Law) : List (String × String) :=
   l.internalRefs.filterMap fun r =>
-    if l.anchors.get? r.2.2 == some r.2.1 then none else some (r.1, r.2.1)
+    if l.anchors.get? r.2.2 == some r.2.1 || l.anchors.contains r.2.1 then none
+    else some (r.1, r.2.1)
 
-/-- External references whose cited law is not in the corpus key index:
-    the key number carried must hold exactly the law cited. -/
+/-- External references whose cited law is not in the corpus key index. The
+    index is sorted (`keys_sorted` in `Book.Index` proves it), so the number a
+    reference carries either holds its law, or is where the law would sort,
+    between two keys that sort before and after it: then the law is no key.
+    A number that is neither proves nothing either way and is marked
+    "unchecked: ", which no generated statement accepts. -/
 def externalFaults (keys : Table) (l : Law) : List (String × String) :=
   l.externalRefs.filterMap fun r =>
-    if keys.get? r.2.2 == some r.2.1 then none else some (r.1, r.2.1)
+    if keys.get? r.2.2 == some r.2.1 then none
+    else if keys.absentAt r.2.1 r.2.2 then some (r.1, r.2.1)
+    else some (r.1, "unchecked: " ++ r.2.1)
 
 /-- A reference from one law to an anchor of another
     (`{{ח:חיצוני|LAW#סעיף N}}`): (site, target law, anchor, position).
@@ -127,11 +165,11 @@ abbrev CrossRef := String × Law × String × Nat
 /-- Cross-law references whose cited anchor is not in the cited law. -/
 def crossFaults (refs : List CrossRef) : List (String × String × String) :=
   refs.filterMap fun r =>
-    if r.2.1.anchors.get? r.2.2.2 == some r.2.2.1 then none
+    if r.2.1.anchors.get? r.2.2.2 == some r.2.2.1 || r.2.1.anchors.contains r.2.2.1 then none
     else some (r.1, r.2.1.key, r.2.2.1)
 
 /-- A definition borrowed from another law ("”עובד“ – כהגדרתו בחוק X"):
-    (site, cited law, match key, position). The position must hold a
+    (site, cited law, match key, position). The position should hold a
     definition of the cited law with exactly that key. -/
 abbrev BorrowRef := String × Law × String × Nat
 
@@ -139,7 +177,8 @@ abbrev BorrowRef := String × Law × String × Nat
     definitions: (site, cited law, match key). -/
 def borrowFaults (refs : List BorrowRef) : List (String × String × String) :=
   refs.filterMap fun r =>
-    if (r.2.1.definitions[r.2.2.2]?).map (·.key) == some r.2.2.1 then none
+    if (r.2.1.definitions[r.2.2.2]?).map (·.key) == some r.2.2.1 ||
+        r.2.1.definitions.any (·.key == r.2.2.1) then none
     else some (r.1, r.2.1.key, r.2.2.1)
 
 end IlLaw

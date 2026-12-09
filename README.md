@@ -5,7 +5,9 @@
 Israel's consolidated law book, the Open Law Book (ספר החוקים הפתוח) of Hebrew Wikisource, as Lean 4 values:
 <!-- laws --> 6,204 laws and regulations, each with its text, its defined terms and its amendment notes, and
 kernel-checked proofs of which of its references resolve. It follows lean-us-law and lean-canadian-law: the law
-as data, checked by the Lean kernel.
+as data, checked by the Lean kernel. For the law's history over time, see
+[lexifina/global-law](https://github.com/lexifina/global-law): the world's law in git, one commit per law taking
+effect, with an Israel corpus built from the same Wikisource text.
 
 > **Not the official text of Israeli law, and not legal advice.** The official text is the one published in
 > Reshumot (רשומות). This is the Wikisource text as of 2026-12-01, checked by machine only.
@@ -27,7 +29,9 @@ theorem law_8989_internal : internalFaults law_8989 = [
 ```
 
 Section 187 cites a section 59א that the Wikisource text does not have. If anyone edits the list, or the law,
-the proof fails. Every count below is the length of such proved lists.
+the proof fails. Every count below is the length of such proved lists, and every fault in them is proved absent,
+not just misplaced: the kernel searches the law's whole anchor list, and a cited law name must sort between two
+neighbors of the corpus key index, whose order is itself proved (`keys_sorted` in `Book/Index.lean`).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/faults-dark.svg">
