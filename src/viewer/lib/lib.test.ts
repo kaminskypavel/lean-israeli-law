@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
 
-import { cardTitle } from "./card-text";
+import { cardTitle, visual, wrap } from "./card-text";
 import { faultNote, KINDS, placeFaults } from "./faults";
 import { loadKnown, parsePageId } from "./ids";
 import { normalize, search, type TitleEntry } from "./search";
@@ -93,17 +93,19 @@ describe("card text", () => {
   test("drops Latin runs and direction marks", () => {
     expect(cardTitle("חוק Lean 4 ו-LLM")).toBe("חוק 4 ו-");
     expect(cardTitle("חוק\u200f הגנת")).toBe("חוק הגנת");
+    expect(cardTitle("צו (מתן חיסונים נגד nCoV בבתי ספר)")).toBe("צו (מתן חיסונים נגד בבתי ספר)");
   });
 
-  test("keeps Hebrew punctuation and years", () => {
-    expect(cardTitle("חוק סדר הדין הפלילי (סמכויות אכיפה – מעצרים), התשנ״ו–1996")).toBe(
-      "חוק סדר הדין הפלילי (סמכויות אכיפה – מעצרים), התשנ״ו–1996",
-    );
+  test("wraps at spaces and marks a cut", () => {
+    expect(wrap("אחת שתיים שלוש ארבע", 10, 3)).toEqual(["אחת שתיים", "שלוש ארבע"]);
+    expect(wrap("אחת שתיים שלוש ארבע חמש", 10, 2)).toEqual(["אחת שתיים", "שלוש ארבע…"]);
+    expect(wrap("אכיפה – מעצרים", 8, 3)).toEqual(["אכיפה –", "מעצרים"]);
   });
 
-  test("cuts a long title at a word", () => {
-    const t = cardTitle("מילה ".repeat(60));
-    expect(t.length).toBeLessThanOrEqual(90);
-    expect(t.endsWith("מילה…")).toBe(true);
+  test("display order keeps numbers and mirrors brackets", () => {
+    expect(visual("חוק חופש המידע, התשנ״ח–1998")).toBe("1998–ח״נשתה ,עדימה שפוח קוח");
+    expect(visual("(סמכויות אכיפה – מעצרים)")).toBe("(םירצעמ – הפיכא תויוכמס)");
+    expect(visual("סעיפים 5א ו־5ב")).toBe("ב5־ו א5 םיפיעס");
+    expect(visual("123,617 הפניות")).toBe("תוינפה 123,617");
   });
 });
