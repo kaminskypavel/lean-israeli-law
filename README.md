@@ -97,7 +97,7 @@ mkdir -p .cache
 curl -L -o .cache/hewikisource-pages-articles.xml.bz2 \
   https://dumps.wikimedia.org/hewikisource/20261201/hewikisource-20261201-pages-articles.xml.bz2
 uv run tools/load_dump.py        # checks sha1 eba4d4c32f4cc1a87ecd2d63ff19add65305aa94
-uv run tools/generate.py         # writes src/Book/ and data/results/
+uv run tools/generate.py         # writes src/Book/, data/results/ and data/raw/explorer.db
 uv run tools/readme_assets.py    # redraws the charts above
 uv run -m unittest discover -s tests
 ```
@@ -114,6 +114,42 @@ CI builds the whole book on every push ([`.github/workflows/build.yml`](.github/
 `tools/build_serial.py` builds one module at a time on purpose: a bare `lake build Book` runs one Lean process
 per core, and the heaviest modules (the corpus key index, the largest laws) take 3 to 5 GB each.
 
+## Web viewer
+
+[`src/viewer`](src/viewer) is a Hebrew web app over the same data: a home page with the counts and the most-cited
+laws, and a page for every law with its text, its proved faults marked at their sections, and the laws it cites and
+that cite it. It is a Next.js app with Drizzle, run with [bun](https://bun.sh). It reads a sqlite file that
+`tools/generate.py` writes in the same run as the Lean files, `data/raw/explorer.db` (not committed); the hosted
+site reads the same file from [Turso](https://turso.tech).
+
+```sh
+cd src/viewer
+cp .env.example .env.local    # points at ../../data/raw/explorer.db
+bun install
+bun test
+bun run dev
+```
+
+The hosted site runs on Vercel with root directory `src/viewer` and three environment values: `TURSO_DATABASE_URL`,
+`TURSO_AUTH_TOKEN` (read-only) and `CRON_SECRET`. Only commits that change `src/viewer` redeploy
+([`scripts/ignore-build.sh`](src/viewer/scripts/ignore-build.sh)), so Lean and Python commits keep the page cache.
+
+To refresh the site's data:
+
+1. Regenerate (see Rebuild), commit, push, and wait for CI's `build` run to pass for that commit.
+2. `uv run tools/upload_db.py`. It refuses unless the working tree is clean, the database matches
+   `data/results/summary.json` and the committed Lean and results files, and CI passed for `HEAD`. Then it creates a
+   new Turso database from the file (Turso cannot shrink a database, so every refresh is a new one) and prints
+   `TURSO_DATABASE_URL` and a read-only `TURSO_AUTH_TOKEN`.
+3. Set both in the Vercel project, Preview first, then Production. Redeploy with the ignored build step turned off
+   (a switch in the Redeploy dialog), because the commit may not touch `src/viewer`.
+4. When the new production deployment is Ready and its home page numbers match `data/results/summary.json`, delete
+   the database from the refresh before the previous one (`turso db destroy <name>`), so an instant rollback still
+   finds its database.
+
+Turso's free plan archives a database after 10 days without queries. A daily Vercel cron calls `/api/keep-alive`
+with `CRON_SECRET` to keep it active; if it was archived anyway, `turso group unarchive <group>` restores it.
+
 ## Limits
 
 - **Structure and text, not meaning.** The book knows which provision cites which, and which term is defined
@@ -125,5 +161,5 @@ per core, and the heaviest modules (the corpus key index, the largest laws) take
 ## License
 
 The code is licensed under [Apache-2.0](LICENSE). The law text and every generated file (`src/Book/`, `data/results/`,
-`data/manifest.csv`) are licensed under CC BY-SA 4.0, credited to the contributors of Hebrew Wikisource; see
+`data/manifest.csv`, the viewer's database) are licensed under CC BY-SA 4.0, credited to the contributors of Hebrew Wikisource; see
 [LICENSE-DATA.md](LICENSE-DATA.md).
