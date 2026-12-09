@@ -84,6 +84,13 @@ class GenerateTest(unittest.TestCase):
         self.assertNotIn("-/", line[:-2])
         self.assertNotIn("/-", line[3:])
 
+    def test_untrusted_text_cannot_hide_or_break_lean(self):
+        self.assertEqual(generate.doc("חוק \u202eX\u200f"), "חוק X")
+        with self.assertRaises(ValueError):
+            generate.lit("a\U000e0001b")  # Lean's \u takes four hex digits
+        self.assertEqual(generate.md("חוק [א] | ב"), "חוק \\[א\\] &#124; ב")
+        self.assertEqual(generate.index_module(["חוק A", "חוק B"]).count("def keys :"), 1)
+
     def test_cross_shard_imports_exactly_its_targets(self):
         laws, (keys, out, rows, stats) = corpus()
         shards = generate.cross_shards(laws, out)

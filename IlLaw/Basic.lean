@@ -52,10 +52,14 @@ where
     | _ :: _, [] => false
     | c :: cs, d :: ds => if Nat.beq c.toNat d.toNat then go cs ds else Nat.blt c.toNat d.toNat
 
-/-- Whether the entries are in strictly increasing order. -/
+/-- Whether the table is well formed and sorted: every bucket but the last holds
+    exactly `width` entries and the last at most `width`, so that `get?` reads
+    the entries in order, and the entries strictly increase. -/
 def Table.sorted (t : Table) : Bool :=
   let l := t.toList
-  (l.zip l.tail).all fun (a, b) => strLt a b
+  t.width != 0 && t.buckets.dropLast.all (fun b => Nat.beq b.length t.width) &&
+    t.buckets.getLast?.all (fun b => Nat.ble b.length t.width) &&
+    (l.zip l.tail).all fun (a, b) => strLt a b
 
 /-- Whether `s` sorts strictly between entries `p - 1` and `p`, where entry
     `p - 1` exists unless `p` is 0 and entry `p` may be past the end. In a
@@ -148,13 +152,14 @@ def internalFaults (l : Law) : List (String × String) :=
     index is sorted (`keys_sorted` in `Book.Index` proves it), so the number a
     reference carries either holds its law, or is where the law would sort,
     between two keys that sort before and after it: then the law is no key.
-    A number that is neither proves nothing either way and is marked
-    "unchecked: ", which no generated statement accepts. -/
+    A number that is neither proves nothing either way: the law is reported
+    with a leading newline, which no cited name has (names are trimmed), so no
+    generated statement accepts it. -/
 def externalFaults (keys : Table) (l : Law) : List (String × String) :=
   l.externalRefs.filterMap fun r =>
     if keys.get? r.2.2 == some r.2.1 then none
     else if keys.absentAt r.2.1 r.2.2 then some (r.1, r.2.1)
-    else some (r.1, "unchecked: " ++ r.2.1)
+    else some (r.1, "\n" ++ r.2.1)
 
 /-- A reference from one law to an anchor of another
     (`{{ח:חיצוני|LAW#סעיף N}}`): (site, target law, anchor, position).

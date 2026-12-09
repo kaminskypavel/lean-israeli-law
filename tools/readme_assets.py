@@ -96,7 +96,7 @@ def faults(D, c):
          f"of {n(D['borrowed'])} borrowed", "not always an error", "none"),
     ]
     x0, span, pitch = 236, 240, 66
-    top = max(r[2] for r in rows)
+    top = max(r[2] for r in rows) or 1
     out = []
     for i, (name, note, v, of, extra, color) in enumerate(rows):
         y = i * pitch

@@ -31,6 +31,9 @@ example : keysX.get? 3 = some "חוק Y" := by decide +kernel
 example : keysX.sorted = true := by decide +kernel
 example : (⟨2, [["חוק B", "חוק A"]]⟩ : Table).sorted = false := by decide +kernel
 
+/-- A short middle bucket would hide entries from `get?`: not well formed. -/
+example : (⟨2, [["חוק A"], ["חוק C"]]⟩ : Table).sorted = false := by decide +kernel
+
 /-- A law in the index carries its key number; a law outside it carries the
     number where it would sort: "חוק W" between "חוק B" and "חוק X", "חוק ת"
     after the last key. Both are proved absent. -/
@@ -39,10 +42,11 @@ example : externalFaults keysX { lawX with
     [("סעיף 2", "חוק W"), ("סעיף 2", "חוק ת")] := by decide +kernel
 
 /-- A number that neither holds the law nor brackets it proves nothing, so the
-    check marks it and no generated statement can accept it. -/
+    check marks the law with a leading newline and no generated statement can
+    accept it. -/
 example : externalFaults keysX { lawX with
     externalRefs := [("סעיף 1", "חוק Z", 3), ("סעיף 1", "חוק W", 7)] } =
-    [("סעיף 1", "unchecked: חוק Z"), ("סעיף 1", "unchecked: חוק W")] := by decide +kernel
+    [("סעיף 1", "\nחוק Z"), ("סעיף 1", "\nחוק W")] := by decide +kernel
 
 /-- An anchor carried at a wrong position resolves; a missing one does not. -/
 example : internalFaults { lawX with

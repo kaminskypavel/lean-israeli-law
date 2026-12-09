@@ -466,7 +466,7 @@ def law_296168_publications : List Publication := [
   ⟨"1718", "הוראת שעה [צ״ל: הוראת שעה מס׳ 2]", "https://olaw.org.il/takanot/takanot-7857.pdf"⟩,
   ⟨"תשע״ח, 1748", "תיקון", "https://olaw.org.il/takanot/takanot-7980.pdf"⟩,
   ⟨"1952", "תיקון מס׳ 2", "https://olaw.org.il/takanot/takanot-8000.pdf"⟩,
-  ⟨"תשפ״א, 1524", "הוראת שעה [צ״ל: הוראת שעה מס׳ 2 [תשע״ז]] (הוראת שעה)", ""⟩,
+  ⟨"תשפ״א, 1524", "הוראת שעה [צ״ל: הוראת שעה מס׳ 2 [תשע״ז]] (הוראת שעה)", "https://olaw.org.il/takanot/takanot-9089.pdf"⟩,
   ⟨"תשפ״ב, 900", "תיקון", "https://olaw.org.il/takanot/takanot-9735.pdf"⟩,
   ⟨"901", "הוראת שעה [צ״ל: הוראת שעה מס׳ 2] [תשע״ז] (תיקון)", "https://olaw.org.il/takanot/takanot-9735.pdf"⟩,
   ⟨"תשפ״ד, 3246", "תיקון", "https://olaw.org.il/takanot/takanot-11413.pdf"⟩,

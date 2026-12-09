@@ -93,6 +93,14 @@ class DocumentTest(unittest.TestCase):
             ("ס״ח תשכ״ג, 136", "חוק פיצויי פיטורים", "https://fs.knesset.gov.il/5/law/5_lsr_207660.pdf")])
         self.assertFalse(any("פיצויי" in p["text"] for p in d["provisions"]))
 
+    def test_markup_damage_does_not_swallow_the_rest(self):
+        page = ("{{ח:התחלה}}\n<!-- {{ח:סוף}} {{ח:סעיף|7}} {{ח:פנימי|סעיף 99}} -->\n{{ח:סעיף|1}}\n"
+                "{{ח:ת}} א {{שבורה\n{{ח:סעיף|2|תחולה}}\n{{ח:ת}} ב.\n{{ח:סוף}}")
+        anchors, internal, _ = parse(page)
+        self.assertEqual((anchors, internal), (["סעיף 1", "סעיף 2"], []))
+        self.assertEqual([p["anchor"] for p in document(page)["provisions"]], ["סעיף 1", "סעיף 2"])
+        self.assertEqual(lost_words(page, "x", document(page)), {})
+
     def test_publication_url_is_decoded(self):
         page = "{{ח:התחלה}}\n{{ח:סעיף|1}}\nא.\n{{ח:תיבה|ס״ח|חוק|https://x.il/d?p{{=}}1&amp;q{{=}}2}}\n{{ח:סוף}}"
         self.assertEqual(document(page)["publications"], [("ס״ח", "חוק", "https://x.il/d?p=1&q=2")])

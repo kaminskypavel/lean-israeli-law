@@ -61,7 +61,7 @@ def _split(inner):
         elif t in ("{{", "[["):
             depth += 1
         else:
-            depth -= 1
+            depth = max(depth - 1, 0)  # an unmatched "]]" or "}}" is text
     parts.append(inner[start:])
     pos, named = [], {}
     for p in parts[1:]:
@@ -111,6 +111,7 @@ def match_key(term):
 
 def parse(wikitext):
     """Anchors (in order, first occurrence) and references of one law."""
+    wikitext = re.sub(r"<!--.*?-->", "", wikitext, flags=re.S)  # not on the page
     anchors, seen = [], set()
     internal, external = [], []
     site = "פתיח"
@@ -143,13 +144,16 @@ def parse(wikitext):
 # ---------------------------------------------------------------- rendering
 
 def _body(wikitext):
-    """The law itself: from {{ח:התחלה}} to {{ח:סוף}}, without comments."""
-    s = wikitext.find("{{ח:התחלה}}")
-    e = wikitext.find("{{ח:סוף}}")
-    body = wikitext[max(s, 0):e if e >= 0 else len(wikitext)]
+    """The law itself: from {{ח:התחלה}} to the first {{ח:סוף}} after it, without
+    comments. Control characters \x00 to \x04 are dropped: they are the parser's
+    own placeholders and sentinels."""
+    text = re.sub(r"[\x00-\x04]", "", re.sub(r"<!--.*?-->", "", wikitext, flags=re.S))
+    s = text.find("{{ח:התחלה}}")
+    e = text.find("{{ח:סוף}}", max(s, 0))
+    body = text[max(s, 0):e if e >= 0 else len(text)]
     # {{=}} is a literal "=", written as a template so it cannot split template
     # parameters; \x02 keeps it out of both parameter splitting and words.
-    return re.sub(r"<!--.*?-->", "", body, flags=re.S).replace("{{=}}", "\x02")
+    return body.replace("{{=}}", "\x02")
 
 
 def _protect(s):
@@ -157,10 +161,14 @@ def _protect(s):
     out, temps, i = [], [], 0
     while True:
         k = s.find("{{", i)
-        j = _close(s, k) if k >= 0 else None
-        if j is None:
+        if k < 0:
             out.append(s[i:])
             return "".join(out), temps
+        j = _close(s, k)
+        if j is None:  # an unclosed "{{" is text; later templates still count
+            out.append(s[i:k + 2])
+            i = k + 2
+            continue
         out.append(s[i:k] + f"\x00{len(temps)}\x00")
         temps.append(s[k:j])
         i = j
@@ -324,7 +332,7 @@ def document(wikitext):
                 continue
             _, pos, _ = _split(item_raw[k + 2:(_close(item_raw, k) or len(item_raw)) - 2])
             target = pos[0].strip() if pos else ""
-            if not target or re.match(r"^(https?:|//)", target):
+            if not target or re.match(r"^(https?:|//)", target, re.I):
                 continue
             law, _, anchor = target.partition("#")
             borrows += [(site, match_key(t), t, law, anchor) for t in terms]
@@ -353,10 +361,14 @@ def _visible(s):
     out, i = [], 0
     while True:
         k = s.find("{{", i)
-        j = _close(s, k) if k >= 0 else None
-        if j is None:
+        if k < 0:
             out.append(_visible_text(s[i:]))
             return "".join(out)
+        j = _close(s, k)
+        if j is None:  # an unclosed "{{" is text; later templates still count
+            out.append(_visible_text(s[i:k + 2]))
+            i = k + 2
+            continue
         out.append(_visible_text(s[i:k]))
         name, pos, named = _split(s[k + 2:j - 2])
         short = name[2:].strip() if name.startswith("ח:") else ""

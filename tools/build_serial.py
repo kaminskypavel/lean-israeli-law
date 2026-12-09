@@ -22,6 +22,7 @@ import csv
 import os
 import random
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -77,10 +78,11 @@ def build(modules, lake="lake"):
             w.writerow(["module", "bytes", "seconds", "peak_mb", "ok", "built"])
         for mod in closure(modules):
             t = time.monotonic()
-            r = subprocess.run([sys.executable, "-c", RUN, *lake.split(), "build", mod],
+            r = subprocess.run([sys.executable, "-c", RUN, *shlex.split(lake), "build", mod],
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             secs = time.monotonic() - t
-            peak = int(r.stderr.strip().splitlines()[-1]) * unit // (1 << 20)
+            last = r.stderr.strip().splitlines()[-1:]  # the child prints its peak last
+            peak = int(last[0]) * unit // (1 << 20) if last and last[0].isdigit() else 0
             built = int(f"Built {mod} " in r.stdout or r.stdout.rstrip().endswith(f"Built {mod}"))
             w.writerow([mod, os.path.getsize(path_of(mod)), f"{secs:.2f}", peak, int(r.returncode == 0), built])
             f.flush()
