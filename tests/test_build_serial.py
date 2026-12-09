@@ -29,7 +29,7 @@ class BuildSerialTest(unittest.TestCase):
         self.old = os.getcwd()
         self.tmp = tempfile.TemporaryDirectory()
         os.chdir(self.tmp.name)
-        os.makedirs("Book/Cross")
+        os.makedirs("src/Book/Cross")
 
     def tearDown(self):
         os.chdir(self.old)

@@ -1,4 +1,5 @@
-name = "israeli-law-check"
+name = "lean-israeli-law"
+srcDir = "src"
 version = "0.1.0"
 defaultTargets = ["IlLaw"]
 

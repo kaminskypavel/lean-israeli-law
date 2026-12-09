@@ -6,16 +6,17 @@ Wikisource) is a plain Lean value: its text as provisions in document
 order, its defined terms, its publication records, its anchors and its
 cross-references, as the wiki markup tags them. Faults are data and the
 checks are decidable functions; each generated module in `Book/` states
-its law's faults and proves them with `decide`, so the kernel confirms
-every count in `results/`. Core Lean only, no Mathlib.
+its law's faults and proves them with `decide +kernel`, so the kernel
+confirms every count in `data/results/`. Core Lean only, no Mathlib.
 
 The design follows `lean-canadian-law` (which follows Lexifina's
 `lean-us-law`): a reference carries the position its target should
 hold in the list it must be found in, and the check is one list
-lookup and one string comparison per resolved reference. Only when that
-position does not hold the target is the whole list searched, so a
-reference counts as a fault only when its target is nowhere in the list:
-every fault the kernel proves is an absence, not a wrong position.
+lookup and one string comparison per resolved reference. When that
+position does not hold the target, a law's own anchors and definitions
+are searched in full, and a missing law is shown to sort strictly
+between two neighbors of the sorted corpus key index. Either way, every
+fault the kernel proves is an absence, not a wrong position.
 -/
 
 namespace IlLaw

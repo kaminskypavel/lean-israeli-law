@@ -3,15 +3,15 @@
 Each law becomes one Lean module holding its whole document (provisions,
 definitions, publication records) and the anchors and references the wiki
 markup tags (see tools/wikitext.py). Its faults are stated as theorems and
-proved by `decide +kernel`, so every count in results/ is kernel-checked.
+proved by `decide +kernel`, so every count in data/results/ is kernel-checked.
 
 Outputs:
-  Book/Index.lean        the corpus key index (law page titles)
-  Book/L<pageid>.lean    one law: its value, its internal and external faults
-  Book/Cross/C<NNN>.lean references to an anchor of another law, and definitions
+  src/Book/Index.lean    the corpus key index (law page titles)
+  src/Book/L<pageid>.lean one law: its value, its internal and external faults
+  src/Book/Cross/C<NNN>.lean references to an anchor of another law, and definitions
                          borrowed from another law, checked against that law's value
-  Book/README.md, Book/index/*.md   the title index, one page per first letter
-  results/*.csv, results/summary.json
+  src/Book/README.md, src/Book/index/*.md   the title index, one page per first letter
+  data/results/*.csv, data/results/summary.json
 """
 import bisect
 import collections
@@ -25,6 +25,9 @@ import sys
 import unicodedata
 
 from wikitext import base, document, lost_words, norm, parse, title_of, year_of
+
+BOOK = "src/Book"  # the generated Lean library (lakefile srcDir is src)
+RESULTS = "data/results"
 
 CHUNK = 400            # list elements per Lean definition
 CROSS_WEIGHT = 2000    # cross references and borrowed definitions per Cross shard
@@ -371,25 +374,25 @@ def analyze(laws, all_titles):
 # ---------------------------------------------------------------- files
 
 def write_book(laws, keys, out):
-    shutil.rmtree("Book", ignore_errors=True)
-    os.makedirs("Book/Cross")
-    os.makedirs("Book/index")
-    with open("Book/Index.lean", "w") as f:
+    shutil.rmtree(BOOK, ignore_errors=True)
+    os.makedirs(f"{BOOK}/Cross")
+    os.makedirs(f"{BOOK}/index")
+    with open(f"{BOOK}/Index.lean", "w") as f:
         f.write(index_module(keys))
     for l in laws:
-        with open(f"Book/L{l['pageid']}.lean", "w") as f:
+        with open(f"{BOOK}/L{l['pageid']}.lean", "w") as f:
             f.write(law_module(out[l["title"]]))
     for name, text in cross_shards(laws, out):
-        with open(f"Book/Cross/{name}.lean", "w") as f:
+        with open(f"{BOOK}/Cross/{name}.lean", "w") as f:
             f.write(text)
     rows = [(o["title"], o["year"], o["law"]["pageid"]) for o in out.values()]
     for path, text in index_pages(rows).items():
-        with open(f"Book/{path}", "w") as f:
+        with open(f"{BOOK}/{path}", "w") as f:
             f.write(text)
 
 
 def write_results(rows, stats):
-    os.makedirs("results", exist_ok=True)
+    os.makedirs(RESULTS, exist_ok=True)
     for name, header, key in [
         ("faults-internal.csv", ["law", "site", "cited_anchor"], "internal"),
         ("faults-external.csv", ["law", "site", "cited_page", "kind"], "external"),
@@ -397,11 +400,11 @@ def write_results(rows, stats):
         ("faults-borrowed.csv", ["law", "site", "term", "cited_law", "cited_anchor"], "borrowed"),
         ("url-and-interwiki-refs.csv", ["law", "site", "target"], "url"),
     ]:
-        with open(f"results/{name}", "w", newline="") as f:
+        with open(f"{RESULTS}/{name}", "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(header)
             w.writerows(rows[key])
-    with open("results/summary.json", "w") as f:
+    with open(f"{RESULTS}/summary.json", "w") as f:
         json.dump(stats, f, ensure_ascii=False, indent=2)
         f.write("\n")
 

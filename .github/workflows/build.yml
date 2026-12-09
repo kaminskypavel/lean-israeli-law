@@ -14,8 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
       - name: Python tests
-        run: python3 -m unittest discover -s tests
+        run: uv run --frozen -m unittest discover -s tests
 
       # Builds the hand-written library and the whole law book, warnings as errors.
       # The .lake cache is restored first, so unchanged modules are not rebuilt.

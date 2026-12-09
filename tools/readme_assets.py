@@ -1,6 +1,6 @@
-"""Write the README's SVG figures to docs/assets/, light and dark, from results/summary.json.
+"""Write the README's SVG figures to assets/, light and dark, from data/results/summary.json.
 
-Every number comes from results/summary.json, which tools/generate.py writes
+Every number comes from data/results/summary.json, which tools/generate.py writes
 in the same pass that writes the Lean theorems, so the figures cannot drift
 from the proofs. Colors are literal hex: GitHub shows these through <img>,
 which applies no page CSS.
@@ -12,7 +12,7 @@ import json
 import os
 import sys
 
-OUT = "docs/assets"
+OUT = "assets"
 W = 720
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
@@ -115,7 +115,7 @@ def faults(D, c):
 
 
 def main():
-    with open("results/summary.json") as f:
+    with open("data/results/summary.json") as f:
         D = json.load(f)
     os.makedirs(OUT, exist_ok=True)
     for theme, c in THEMES.items():

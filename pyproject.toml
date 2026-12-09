@@ -1,0 +1,8 @@
+[project]
+name = "lean-israeli-law"
+version = "0.1.0"
+description = "Tools that generate the Open Law Book in Lean from the Hebrew Wikisource dump"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = []  # the tools use the standard library only

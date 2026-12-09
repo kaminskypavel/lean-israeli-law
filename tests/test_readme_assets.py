@@ -23,7 +23,7 @@ class ReadmeAssetsTest(unittest.TestCase):
             self.assertIn(v, bars)
 
     def test_readme_numbers_match_the_summary(self):
-        with open("results/summary.json") as f:
+        with open("data/results/summary.json") as f:
             summary = json.load(f)
         with open("README.md") as f:
             readme = f.read()

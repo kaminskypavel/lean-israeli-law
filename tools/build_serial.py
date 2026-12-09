@@ -32,7 +32,7 @@ IMPORT = re.compile(r"^import\s+(\S+)", re.M)
 
 
 def path_of(module):
-    return module.replace(".", "/") + ".lean"
+    return "src/" + module.replace(".", "/") + ".lean"  # lakefile srcDir
 
 
 def imports(module):
@@ -95,8 +95,8 @@ def build(modules, lake="lake"):
 
 
 def book_modules():
-    laws = sorted(f"Book.{f[:-5]}" for f in os.listdir("Book") if f.startswith("L") and f.endswith(".lean"))
-    cross = sorted(f"Book.Cross.{f[:-5]}" for f in os.listdir("Book/Cross") if f.endswith(".lean"))
+    laws = sorted(f"Book.{f[:-5]}" for f in os.listdir("src/Book") if f.startswith("L") and f.endswith(".lean"))
+    cross = sorted(f"Book.Cross.{f[:-5]}" for f in os.listdir("src/Book/Cross") if f.endswith(".lean"))
     return laws, cross
 
 
