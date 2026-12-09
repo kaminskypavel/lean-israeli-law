@@ -1,7 +1,7 @@
 # License of the law text and the generated files
 
-The code in this repository (`tools/`, `tests/`, `src/IlLaw/`, `src/IlLaw.lean`, the build
-files) is licensed under the Apache License 2.0; see [LICENSE](LICENSE).
+The code in this repository (`tools/`, `tests/`, `src/IlLaw/`, `src/IlLaw.lean`, the web
+viewer in `src/viewer/`, the build files) is licensed under the Apache License 2.0; see [LICENSE](LICENSE).
 
 The law text, and every file generated from it, is licensed under the
 [Creative Commons Attribution-ShareAlike 4.0 International license](https://creativecommons.org/licenses/by-sa/4.0/)
@@ -10,6 +10,8 @@ The law text, and every file generated from it, is licensed under the
 - `src/Book/`: the Lean law book and its title index;
 - `data/results/`: the fault lists and counts;
 - `data/manifest.csv`: the list of laws with their Wikisource revisions.
+- the web viewer's database (`data/raw/explorer.db`, built by `tools/generate.py` and
+  published on Turso, not committed) and every page and image the viewer renders from it.
 
 **Credit:** the text is taken from the Open Law Book (ספר החוקים הפתוח) of
 [Hebrew Wikisource](https://he.wikisource.org/), written by its contributors.

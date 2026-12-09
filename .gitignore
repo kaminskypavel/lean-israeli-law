@@ -7,3 +7,9 @@ __pycache__/
 .DS_Store
 docs/plans/
 .venv/
+.next/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
