@@ -21,11 +21,9 @@ export function faultNote(f: FaultLike): string {
   }
 }
 
-/** A borrowed definition that is not found is a fault, but not a broken reference: the law it names exists. */
-export const isBroken = (kind: FaultKind) => kind !== "borrowed";
-
 type FaultCounts = { faultsInternal: number; faultsExternal: number; faultsCross: number; faultsBorrowed: number };
 
+/** Totals for a law row. A borrowed definition that is not found is a fault, but not a broken reference. */
 export function faultTotals(l: FaultCounts): { broken: number; borrowed: number; total: number } {
   const broken = l.faultsInternal + l.faultsExternal + l.faultsCross;
   return { broken, borrowed: l.faultsBorrowed, total: broken + l.faultsBorrowed };
@@ -79,4 +77,14 @@ export function placeFaults<T extends FaultLike>(faults: T[]): { at: Map<number,
     else at.set(f.ordinal, [...(at.get(f.ordinal) ?? []), f]);
   }
   return { at, lawLevel };
+}
+
+type Place = { kind: string; anchor: string; number: string; heading: string };
+
+/** How the fault list names a provision: its anchor ("סעיף 5", "תוספת 3"), else its number or heading, else "". */
+export function placeLabel(p: Place): string {
+  if (p.kind === "preamble") return "פתיח";
+  if (p.anchor) return p.anchor;
+  if (p.kind === "clause" && p.number) return `סעיף ${p.number}`;
+  return p.number || p.heading;
 }

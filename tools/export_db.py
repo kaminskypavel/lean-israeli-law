@@ -46,8 +46,11 @@ CREATE INDEX publication_law ON publication (pageid, ordinal);
 
 
 def output_digest(roots):
-    """sha256 over every file under the given directories: paths and contents."""
+    """sha256 over this exporter's source and every file under the given directories
+    (paths and contents), so a database from an older exporter no longer matches."""
     h = hashlib.sha256()
+    with open(__file__, "rb") as f:
+        h.update(f.read() + b"\0")
     for root in roots:
         parent = os.path.dirname(os.path.abspath(root))
         files = sorted(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs)
@@ -65,14 +68,33 @@ def read_meta(path):
 
 
 def placement(provisions):
-    """Fault site -> provision ordinal, or None when no single provision holds it."""
-    where = collections.defaultdict(list)
+    """Where a fault is drawn: at(site, shown, by_row) -> provision ordinal, or None.
+
+    A site holds its anchored provision and the unanchored ones after it, as the
+    parser walks them: references keep their site across anchored table rows,
+    definitions (by_row) do not. The one provision there whose text shows the
+    reference holds the fault; otherwise the provision the site names, when only
+    one does."""
+    holder = collections.defaultdict(list)
+    spans = {False: collections.defaultdict(list), True: collections.defaultdict(list)}
+    site = {False: "פתיח", True: "פתיח"}
     for i, p in enumerate(provisions):
         if p["anchor"]:
-            where[p["anchor"]].append(i)
+            holder[p["anchor"]].append(i)
+            site[True] = p["anchor"]
+            if p["kind"] != "row":
+                site[False] = p["anchor"]
+        for by_row in spans:
+            spans[by_row][site[by_row]].append(i)
     if provisions and provisions[0]["kind"] == "preamble":
-        where["פתיח"].append(0)
-    return lambda site: where[site][0] if len(where.get(site, ())) == 1 else None
+        holder["פתיח"].append(0)
+
+    def at(site, shown, by_row=False):
+        hits = [i for i in spans[by_row].get(site, ()) if shown and shown in provisions[i]["text"]]
+        if len(hits) == 1:
+            return hits[0]
+        return holder[site][0] if len(holder.get(site, ())) == 1 else None
+    return at
 
 
 def fault_rows(o, rows, pageid_of):
@@ -80,13 +102,13 @@ def fault_rows(o, rows, pageid_of):
     at = placement(o["doc"]["provisions"])
     pid = o["law"]["pageid"]
     for (site, anchor), row in zip(o["int_faults"], rows["internal"], strict=True):
-        yield pid, "internal", site, at(site), "", None, anchor, row[2]
+        yield pid, "internal", site, at(site, row[2]), "", None, anchor, row[2]
     for (site, law), row in zip(o["ext_faults"], rows["external"], strict=True):
-        yield pid, "external", site, at(site), law, None, "", row[2]
+        yield pid, "external", site, at(site, row[2]), law, None, "", row[2]
     for (site, law, anchor), row in zip(o["cross_faults"], rows["cross"], strict=True):
-        yield pid, "cross", site, at(site), law, pageid_of[law], anchor, row[3]
+        yield pid, "cross", site, at(site, row[3]), law, pageid_of[law], anchor, row[3]
     for (site, law, key), row in zip(o["borrow_faults"], rows["borrowed"], strict=True):
-        yield pid, "borrowed", site, at(site), law, pageid_of[law], key, row[2]
+        yield pid, "borrowed", site, at(site, row[2], by_row=True), law, pageid_of[law], key, row[2]
 
 
 def write_export(out, rows, stats, path, digest):

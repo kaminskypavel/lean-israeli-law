@@ -1,6 +1,18 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterAll, afterEach, expect, test } from "bun:test";
+import { createClient } from "@libsql/client";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { GET } from "./route";
+// A one-row database of its own, so the test runs on a clean checkout without the
+// generated one. db/client.ts reads the URL when it is first imported.
+const dir = mkdtempSync(join(tmpdir(), "keep-alive-"));
+const url = `file:${join(dir, "test.db")}`;
+const setup = createClient({ url });
+await setup.executeMultiple("CREATE TABLE law (pageid INTEGER PRIMARY KEY); INSERT INTO law VALUES (279);");
+setup.close();
+process.env.TURSO_DATABASE_URL = url;
+const { GET } = await import("./route");
 
 const call = (auth?: string) =>
   GET(new Request("http://localhost/api/keep-alive", auth ? { headers: { authorization: auth } } : {}));
@@ -8,6 +20,7 @@ const call = (auth?: string) =>
 afterEach(() => {
   delete process.env.CRON_SECRET;
 });
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 test("refuses a request without the secret", async () => {
   process.env.CRON_SECRET = "s3cret-for-the-test";
@@ -23,7 +36,5 @@ test("runs a one-row query with the secret", async () => {
   process.env.CRON_SECRET = "s3cret-for-the-test";
   const res = await call("Bearer s3cret-for-the-test");
   expect(res.status).toBe(200);
-  const body = (await res.json()) as { ok: boolean; pageid: number };
-  expect(body.ok).toBe(true);
-  expect(body.pageid).toBeGreaterThan(0);
+  expect(await res.json()).toEqual({ ok: true, pageid: 279 });
 });

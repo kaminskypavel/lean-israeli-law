@@ -5,7 +5,7 @@ import { FaultNotes } from "@/components/fault-note";
 import { LawLinks } from "@/components/law-links";
 import { Provision } from "@/components/provision";
 import type { Fault } from "@/db/queries";
-import { faultTotals, KINDS, placeFaults } from "@/lib/faults";
+import { faultTotals, KINDS, placeFaults, placeLabel } from "@/lib/faults";
 import { num as n } from "@/lib/format";
 import { leanFile, wikisourcePage, wikisourceRevision } from "@/lib/links";
 import { getLaw } from "./load";
@@ -46,8 +46,8 @@ export default async function LawPage({ params }: Props) {
   const ids = new Map<Fault, string>(faults.map((f, i) => [f, `f-${i}`]));
   const { at, lawLevel } = placeFaults(faults);
   const withId = (fs: Fault[] = []) => fs.map((fault) => ({ fault, id: ids.get(fault)! }));
-  const numberOf = new Map(provisions.map((p) => [p.ordinal, p.number || p.anchor]));
-  const where = (f: Fault) => (f.ordinal === null ? "ברמת החוק" : `סעיף ${numberOf.get(f.ordinal)}`);
+  const labelOf = new Map(provisions.map((p) => [p.ordinal, placeLabel(p)]));
+  const where = (f: Fault) => (f.ordinal === null ? "ברמת החוק" : labelOf.get(f.ordinal) || f.site);
   const { broken, borrowed } = faultTotals(law);
   const groups = KINDS.map((k) => ({ ...k, faults: faults.filter((f) => f.kind === k.kind) })).filter(
     (g) => g.faults.length > 0,

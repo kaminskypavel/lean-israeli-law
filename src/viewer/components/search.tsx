@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useId, useState } from "react";
 
 import { search, type TitleEntry } from "@/lib/search";
@@ -17,6 +17,13 @@ export function Search() {
   const [query, setQuery] = useState("");
   const router = useRouter();
   const id = useId();
+  // close the results on every navigation, from here or from any other link
+  const pathname = usePathname();
+  const [shownAt, setShownAt] = useState(pathname);
+  if (shownAt !== pathname) {
+    setShownAt(pathname);
+    setQuery("");
+  }
 
   function load() {
     if (titles === "loading" || Array.isArray(titles)) return;
@@ -37,7 +44,9 @@ export function Search() {
       className="search"
       onSubmit={(e) => {
         e.preventDefault();
-        if (hits[0]) router.push(`/law/${hits[0][0]}`);
+        if (!hits[0]) return;
+        setQuery("");
+        router.push(`/law/${hits[0][0]}`);
       }}
     >
       <label htmlFor={id} className="visually-hidden">
@@ -63,7 +72,7 @@ export function Search() {
             <ul>
               {hits.map(([pageid, title]) => (
                 <li key={pageid}>
-                  <Link href={`/law/${pageid}`} prefetch={false} onClick={() => setQuery("")}>
+                  <Link href={`/law/${pageid}`} prefetch={false}>
                     {title}
                   </Link>
                 </li>

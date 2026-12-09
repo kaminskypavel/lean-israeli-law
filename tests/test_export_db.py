@@ -1,3 +1,5 @@
+import contextlib
+import hashlib
 import os
 import sqlite3
 import sys
@@ -67,13 +69,33 @@ class ExportTest(unittest.TestCase):
 
     def test_fault_placement(self):
         # the site before the law starts, in a law with no preamble: law level
-        # the site two provisions share: law level
+        # the site two provisions share: the one whose text shows the reference
+        shared, = self.q("SELECT ordinal FROM provision WHERE pageid = 10 AND anchor = 'פרט' "
+                         "AND text LIKE '%סעיף 9%'")[0]
         self.assertEqual([(s, o) for s, o, *_ in self.faults(10, "internal")],
-                         [("פתיח", None), ("פרט", None)])
+                         [("פתיח", None), ("פרט", shared)])
         # a site one provision holds: that provision
         (site, ordinal, *_), = self.faults(10, "external")
         anchor, = self.q("SELECT anchor FROM provision WHERE pageid = 10 AND ordinal = ?", ordinal)[0]
         self.assertEqual((site, anchor), ("סעיף 2", "סעיף 2"))
+
+    def test_fault_after_its_anchor_sits_where_its_text_is(self):
+        # the preamble's site runs on through an unanchored section
+        text = """{{ח:התחלה}}
+{{ח:כותרת|חוק ב, התשפ״ז–2026}}
+הואיל וראוי לחוקק.
+{{ח:סעיף*|א}}
+{{ח:ת}} ראו {{ח:פנימי|סעיף 7|סעיף 7}}.
+{{ח:סעיף|1|כותרת}}
+{{ח:ת}} טקסט.
+{{ח:סוף}}"""
+        _, out, rows, stats = generate.analyze([law(20, "חוק ב", text)], set())
+        path = os.path.join(self.tmp.name, "b.db")
+        export_db.write_export(out, rows, stats, path, "d2")
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            (site, ordinal), = db.execute("SELECT site, ordinal FROM fault").fetchall()
+            kind, = db.execute("SELECT kind FROM provision WHERE ordinal = ?", (ordinal,)).fetchone()
+        self.assertEqual((site, kind, ordinal), ("פתיח", "clause", 1))
 
     def test_external_fault_names_the_missing_page(self):
         self.assertEqual([r[2:] for r in self.faults(10, "external")], [("חוק חסר", "", "חוק חסר")])
@@ -143,6 +165,12 @@ class DigestTest(unittest.TestCase):
             with open(os.path.join(tmp, "a/sub/y.lean"), "w") as f:
                 f.write("changed")
             self.assertNotEqual(first, export_db.output_digest(roots))
+
+    def test_digest_covers_the_exporter_itself(self):
+        # a changed exporter must invalidate a database the old one wrote
+        with open(export_db.__file__, "rb") as f:
+            source = f.read()
+        self.assertEqual(export_db.output_digest([]), hashlib.sha256(source + b"\0").hexdigest())
 
 
 if __name__ == "__main__":

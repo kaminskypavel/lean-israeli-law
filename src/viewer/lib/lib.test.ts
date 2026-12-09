@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from "bun:test";
 
 import { cardTitle, visual, wrap } from "./card-text";
-import { faultItem, faultLead, faultNote, isBroken, KINDS, markSpans, placeFaults } from "./faults";
+import { faultItem, faultLead, faultNote, faultTotals, KINDS, markSpans, placeFaults, placeLabel } from "./faults";
 import { loadKnown, parsePageId } from "./ids";
 import { normalize, search, type TitleEntry } from "./search";
 
@@ -79,7 +79,21 @@ describe("faults", () => {
   });
 
   test("only borrowed definitions are not counted as broken references", () => {
-    expect(KINDS.filter((k) => isBroken(k.kind)).map((k) => k.kind)).toEqual(["external", "internal", "cross"]);
+    expect(faultTotals({ faultsInternal: 1, faultsExternal: 2, faultsCross: 3, faultsBorrowed: 4 })).toEqual({
+      broken: 6,
+      borrowed: 4,
+      total: 10,
+    });
+  });
+
+  test("the fault list names each place as the page does", () => {
+    const p = { kind: "clause", anchor: "", number: "", heading: "" };
+    expect(placeLabel({ ...p, kind: "preamble" })).toBe("פתיח");
+    expect(placeLabel({ ...p, anchor: "סעיף 249.21", number: "249.21" })).toBe("סעיף 249.21");
+    expect(placeLabel({ ...p, kind: "division", anchor: "תוספת 3" })).toBe("תוספת 3");
+    expect(placeLabel({ ...p, anchor: "תוספת 5 פרט 1", number: "1" })).toBe("תוספת 5 פרט 1");
+    expect(placeLabel({ ...p, number: "7" })).toBe("סעיף 7");
+    expect(placeLabel({ ...p, kind: "division", heading: "פרק ב" })).toBe("פרק ב");
   });
 
   test("a grouped note keeps the wording rules", () => {
@@ -125,6 +139,7 @@ describe("card text", () => {
   test("drops Latin runs and direction marks", () => {
     expect(cardTitle("חוק Lean 4 ו-LLM")).toBe("חוק 4 ו-");
     expect(cardTitle("חוק\u200f הגנת")).toBe("חוק הגנת");
+    expect(cardTitle("פקודת החֲבָרות")).toBe("פקודת החברות");
     expect(cardTitle("צו (מתן חיסונים נגד nCoV בבתי ספר)")).toBe("צו (מתן חיסונים נגד בבתי ספר)");
   });
 
