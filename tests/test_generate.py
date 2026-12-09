@@ -63,6 +63,26 @@ class GenerateTest(unittest.TestCase):
         self.assertIn('externalFaults keys law_1 = [\n    ("סעיף 1", "חוק הירושה")\n  ]', text)
         self.assertEqual(stats["external_faults"], 1)
 
+    def test_borrow_from_a_missing_law_is_one_external_fault(self):
+        page = LAW_X.replace("מי שמועסק בשכר", "כהגדרתו ב{{ח:חיצוני|חוק Y#סעיף 1|חוק Y}}")
+        _, _, rows, stats = generate.analyze([law(2, "חוק X", page)], set())
+        self.assertEqual((stats["borrowed_law_missing"], stats["borrowed_faults"], stats["external_faults"]),
+                         (1, 0, 1))
+        self.assertEqual(rows["borrowed"], [])
+
+    def test_cited_name_with_direction_marks_resolves(self):
+        page = LAW_X.replace("מי שמועסק בשכר", "ראו {{ח:חיצוני|חוק X\u200f|חוק X}}")
+        _, _, rows, stats = generate.analyze([law(1, "חוק A", page), law(2, "חוק X", LAW_X)], set())
+        self.assertEqual((stats["external"], stats["external_faults"]), (1, 0))
+
+    def test_title_cannot_close_its_doc_comment(self):
+        page = LAW_X.replace("חוק X, התשפ״ז–2026", "חוק X -/ #eval 1 /-- y -/-")
+        _, out, _, _ = generate.analyze([law(2, "חוק X", page)], set())
+        line = next(l for l in generate.law_module(out["חוק X"]).split("\n") if l.startswith("/-- "))
+        self.assertTrue(line.endswith(" -/"))
+        self.assertNotIn("-/", line[:-2])
+        self.assertNotIn("/-", line[3:])
+
     def test_cross_shard_imports_exactly_its_targets(self):
         laws, (keys, out, rows, stats) = corpus()
         shards = generate.cross_shards(laws, out)

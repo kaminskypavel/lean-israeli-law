@@ -170,7 +170,7 @@ def law_375445_publications : List Publication := [
   ⟨"1434", "תיקון", "https://olaw.org.il/takanot/takanot-9069.pdf"⟩,
   ⟨"תשפ״ב, 2900", "תיקון", "https://olaw.org.il/takanot/takanot-10160.pdf"⟩,
   ⟨"תשפ״ג, 502", "הודעת עובדים זרים (פיקדון לעובדים זרים) (תיקון) (מועד תחילת תקנות התשפ״א על מוסדות סיעוד שהם בפיקוח משרד הרווחה)", "https://olaw.org.il/takanot/takanot-10428.pdf"⟩,
-  ⟨"בג״ץ 6942/19", "ביטול מנגנון ניכוי כספי של הפיקדון", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/19/420/069/V44&amp;fileName\x0219069420_V44.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 6942/19", "ביטול מנגנון ניכוי כספי של הפיקדון", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/19/420/069/V44&fileName=19069420_V44.pdf&type=4"⟩,
   ⟨"תשפ״ד, 1236", "תיקון", "https://olaw.org.il/takanot/takanot-11045.pdf"⟩,
   ⟨"2316", "תיקון [צ״ל: תיקון מס׳ 2]", "https://olaw.org.il/takanot/takanot-11243.pdf"⟩,
   ⟨"2996", "תיקון מס׳ 3", "https://olaw.org.il/takanot/takanot-11371.pdf"⟩,

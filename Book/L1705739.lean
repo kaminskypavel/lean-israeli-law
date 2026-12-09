@@ -509,7 +509,7 @@ def law_1705739_publications : List Publication := [
   ⟨"ס״ח תשפ״ג, 261", "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2023 ו־2024)", "https://fs.knesset.gov.il/25/law/25_lsr_2620741.pdf"⟩,
   ⟨"תשפ״ו, 369", "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026)", "https://fs.knesset.gov.il/25/law/25_lsr_12224370.pdf"⟩,
   ⟨"1031", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק לקידום תשתיות לאומיות, התשפ״ג–2023 -/

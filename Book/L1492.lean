@@ -1484,7 +1484,7 @@ def law_1492_publications : List Publication := [
   ⟨"תשפ״ו, 368", "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026)", "https://fs.knesset.gov.il/25/law/25_lsr_12224370.pdf"⟩,
   ⟨"904", "תיקון מס׳ 74", "https://fs.knesset.gov.il/25/law/25_lsr_14187324.pdf"⟩,
   ⟨"1029", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשמ״ד, 1028", "שינוי סכומים", "https://olaw.org.il/takanot/takanot-4599.pdf"⟩,
   ⟨"תשמ״ו, 594", "שינוי סכומים", "https://olaw.org.il/takanot/takanot-4909.pdf"⟩,
   ⟨"תשמ״ח, 254", "שינוי סכומים", "https://olaw.org.il/takanot/takanot-5071.pdf"⟩,

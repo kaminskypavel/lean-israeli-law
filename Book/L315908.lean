@@ -1159,7 +1159,7 @@ def law_315908_publications : List Publication := [
   ⟨"1259", "חוק הפיקוח על שירותים פיננסיים (תיקוני חקיקה)", "https://fs.knesset.gov.il/20/law/20_lsr_348687.pdf"⟩,
   ⟨"תשע״ז, 222, 313", "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2017 ו־2018)", "https://fs.knesset.gov.il/20/law/20_lsr_366872.pdf"⟩,
   ⟨"336", "תיקון מס׳ 20", "https://fs.knesset.gov.il/20/law/20_lsr_366997.pdf"⟩,
-  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/16/420/100/o23&amp;fileName\x0216100420_o23.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/16/420/100/o23&fileName=16100420_o23.pdf&type=4"⟩,
   ⟨"תשע״ח, 730", "תיקון מס׳ 21", "https://fs.knesset.gov.il/20/law/20_lsr_502710.pdf"⟩,
   ⟨"881", "תיקון מס׳ 57 לחוק הגנת הצרכן", "https://fs.knesset.gov.il/20/law/20_lsr_504205.pdf"⟩,
   ⟨"תשע״ט, 58", "תיקון מס׳ 7 לחוק בנק ישראל", "https://fs.knesset.gov.il/20/law/20_lsr_525578.pdf"⟩,

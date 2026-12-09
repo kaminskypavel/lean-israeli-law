@@ -1321,7 +1321,7 @@ def law_316547_publications : List Publication := [
   ⟨"1490", "תיקון מס׳ 13 לחוק הגנת הפרטיות", "https://fs.knesset.gov.il/25/law/25_lsr_4810658.pdf"⟩,
   ⟨"תשפ״ו, 852", "תיקון מס׳ 21", "https://fs.knesset.gov.il/25/law/25_lsr_14184809.pdf"⟩,
   ⟨"1030", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשפ״ב, 3018", "החלפת התוספת השלישית לחוק", "https://olaw.org.il/takanot/takanot-10190.pdf"⟩,
   ⟨"3796", "תיקון התוספת השלישית לחוק", "https://olaw.org.il/takanot/takanot-10303.pdf"⟩,
   ⟨"3797", "תיקון התוספת הרביעית לחוק", "https://olaw.org.il/takanot/takanot-10303.pdf"⟩,

@@ -1851,7 +1851,7 @@ def law_313009_publications : List Publication := [
   ⟨"608", "תיקון מס׳ 36", "https://fs.knesset.gov.il/17/law/17_lsr_300653.pdf"⟩,
   ⟨"669", "תיקון מס׳ 52 לחוק בתי המשפט", "https://fs.knesset.gov.il/17/law/17_lsr_300810.pdf"⟩,
   ⟨"716", "תיקון מס׳ 14 לחוק הנוער (שפיטה, ענישה ודרכי טיפול)", "https://fs.knesset.gov.il/17/law/17_lsr_300115.pdf"⟩,
-  ⟨"בג״ץ 2605/05", "בג״ץ 2605/05 המרכז האקדמי למשפט ולעסקים נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/05/050/026/n39&amp;fileName\x0205026050_n39.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 2605/05", "בג״ץ 2605/05 המרכז האקדמי למשפט ולעסקים נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/05/050/026/n39&fileName=05026050_n39.pdf&type=4"⟩,
   ⟨"תשע״א, 948", "חוק דין משמעתי במשטרת ישראל ובשירות בתי הסוהר (תיקוני חקיקה)", "https://fs.knesset.gov.il/18/law/18_lsr_301347.pdf"⟩,
   ⟨"1034", "תיקון מס׳ 40", "https://fs.knesset.gov.il/18/law/18_lsr_301311.pdf"⟩,
   ⟨"תשע״ב, 180", "תיקון מס׳ 41", "https://fs.knesset.gov.il/18/law/18_lsr_301418.pdf"⟩,
@@ -1904,7 +1904,7 @@ def law_313009_publications : List Publication := [
   ⟨"470", "תיקון מס׳ 9 לחוק שירות לאומי־אזרחי", "https://fs.knesset.gov.il/25/law/25_lsr_12223999.pdf"⟩,
   ⟨"491", "חוק עונש מוות למחבלים", "https://fs.knesset.gov.il/25/law/25_lsr_12432858.pdf"⟩,
   ⟨"1034", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"1048", "הארכת הוראות שעה (תיקוני חקיקה)", "https://fs.knesset.gov.il/25/law/25_lsr_14308445.pdf"⟩
 ]
 

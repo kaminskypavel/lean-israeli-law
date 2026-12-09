@@ -115,7 +115,7 @@ def law_331537_publications : List Publication := [
   ⟨"תשע״ו, 193", "חוק הגנה על בריאות הציבור (מזון)", "https://fs.knesset.gov.il/20/law/20_lsr_316718.pdf"⟩,
   ⟨"תשע״ז, 124", "חוק התכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2017 ו־2018)", "https://fs.knesset.gov.il/20/law/20_lsr_366409.pdf"⟩,
   ⟨"תשפ״ו, 1024", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק הגבלת הפרסומת והשיווק של משקאות אלכוהוליים, התשע״ב–2012 -/

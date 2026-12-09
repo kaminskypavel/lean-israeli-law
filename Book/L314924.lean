@@ -554,7 +554,7 @@ def law_314924_publications : List Publication := [
   ⟨"תשפ״ב, 963", "תיקון מס׳ 76 לחוק התקשורת (בזק ושידורים)", "https://fs.knesset.gov.il/24/law/24_lsr_644019.pdf"⟩,
   ⟨"תשפ״ג, 360", "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2023 ו־2024)", "https://fs.knesset.gov.il/25/law/25_lsr_2620741.pdf"⟩,
   ⟨"תשפ״ו, 1033", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"י״פ תשע״ה, 4076", "הודעה", ""⟩,
   ⟨"תשע״ו, 3766", "הודעה", ""⟩,
   ⟨"תשע״ז, 2661", "הודעות", ""⟩,

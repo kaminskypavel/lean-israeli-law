@@ -152,7 +152,7 @@ def law_331299_definitions : List Definition := [
 
 def law_331299_publications : List Publication := [
   ⟨"ס״ח תשע״ז, 410", "חוק להסדרת ההתיישבות ביהודה והשומרון", "https://fs.knesset.gov.il/20/law/20_lsr_369690.pdf"⟩,
-  ⟨"בג״ץ 1308/17", "ביטול החוק", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/17/080/013/V48&amp;fileName\x0217013080_V48.pdf&amp;type\x024"⟩
+  ⟨"בג״ץ 1308/17", "ביטול החוק", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/17/080/013/V48&fileName=17013080_V48.pdf&type=4"⟩
 ]
 
 /-- חוק להסדרת ההתיישבות ביהודה והשומרון, התשע״ז–2017 -/

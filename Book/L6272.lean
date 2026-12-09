@@ -1598,7 +1598,7 @@ def law_6272_publications : List Publication := [
   ⟨"תשפ״ד, 1160", "תיקון מס׳ 49", "https://fs.knesset.gov.il/25/law/25_lsr_4733490.pdf"⟩,
   ⟨"תשפ״ו, 806", "תיקון מס׳ 50", "https://fs.knesset.gov.il/25/law/25_lsr_14184749.pdf"⟩,
   ⟨"1024", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשנ״ג, 488", "צו העונשין (שינוי שיעורי קנסות)", "https://olaw.org.il/takanot/takanot-5506.pdf"⟩,
   ⟨"תשנ״ו, 995", "צו העונשין (שינוי שיעורי קנסות)", "https://olaw.org.il/takanot/takanot-5760.pdf"⟩,
   ⟨"תשס״ג, 123", "צו העונשין (שינוי שיעורי קנסות)", "https://olaw.org.il/takanot/takanot-6205.pdf"⟩,

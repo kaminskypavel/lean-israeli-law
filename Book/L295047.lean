@@ -55,7 +55,7 @@ def law_295047_provisions : List Provision := [
 
 def law_295047_publications : List Publication := [
   ⟨"ס״ח תשע״א, 972", "חוק למניעת פגיעה במדינת ישראל באמצעות חרם", "https://fs.knesset.gov.il/18/law/18_lsr_301223.pdf"⟩,
-  ⟨"בג״ץ 5239/11", "ביטול סעיף 2(ג)", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/11/390/052/k21&amp;fileName\x0211052390_k21.pdf&amp;type\x024"⟩
+  ⟨"בג״ץ 5239/11", "ביטול סעיף 2(ג)", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/11/390/052/k21&fileName=11052390_k21.pdf&type=4"⟩
 ]
 
 /-- חוק למניעת פגיעה במדינת ישראל באמצעות חרם, התשע״א–2011 -/

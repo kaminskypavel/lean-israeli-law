@@ -637,7 +637,7 @@ def law_293689_publications : List Publication := [
   ⟨"198", "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2023 ו־2024)", "https://fs.knesset.gov.il/25/law/25_lsr_2620741.pdf"⟩,
   ⟨"תשפ״ד, 1322", "תיקון מס׳ 4 לחוק רכבת תחתית (מטרו)", "https://fs.knesset.gov.il/25/law/25_lsr_4758425.pdf"⟩,
   ⟨"תשפ״ו, 1031", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשס״ג, 681", "שינוי התוספת השניה לחוק", "https://olaw.org.il/takanot/takanot-6235.pdf"⟩,
   ⟨"תשס״ז, 98", "שינוי התוספת הראשונה והשניה לחוק", "https://olaw.org.il/takanot/takanot-6523.pdf"⟩,
   ⟨"376", "שינוי התוספת השניה לחוק", "https://olaw.org.il/takanot/takanot-6544.pdf"⟩,

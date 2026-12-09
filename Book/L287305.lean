@@ -682,7 +682,7 @@ def law_287305_publications : List Publication := [
   ⟨"961", "תיקון מס׳ 76 לחוק התקשורת (בזק ושידורים)", "https://fs.knesset.gov.il/24/law/24_lsr_644019.pdf"⟩,
   ⟨"תשפ״ד, 157", "תיקון מס׳ 9 לחוק פסיקת ריבית והצמדה", "https://fs.knesset.gov.il/25/law/25_lsr_3568695.pdf"⟩,
   ⟨"תשפ״ו, 1034", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשמ״ו, 330", "שינוי שיעורי קנסות", ""⟩,
   ⟨"תשמ״ז, 358", "שינוי שיעורי קנסות", ""⟩,
   ⟨"תשמ״ט, 1235", "שינוי שיעורי קנסות", ""⟩,

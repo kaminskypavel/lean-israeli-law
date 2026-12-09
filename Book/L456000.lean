@@ -843,7 +843,7 @@ def law_456000_publications : List Publication := [
   ⟨"תשפ״א, 530", "תיקון", "https://olaw.org.il/takanot/takanot-8921.pdf"⟩,
   ⟨"תשפ״ה, 1960", "תיקון", "https://olaw.org.il/takanot/takanot-11909.pdf"⟩,
   ⟨"ס״ח תשפ״ו, 1037", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- כללי התקשורת (בזק ושידורים) (בעל רישיון לשידורים), התשמ״ח–1987 -/

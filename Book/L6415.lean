@@ -137,7 +137,7 @@ def law_6415_publications : List Publication := [
   ⟨"תשנ״ב, 71", "תיקון מס׳ 15 לחוק בתי המשפט", "https://fs.knesset.gov.il/12/law/12_lsr_211794.pdf"⟩,
   ⟨"תשס״ב, 598", "תיקון מס׳ 2", "https://fs.knesset.gov.il/15/law/15_lsr_300551.pdf"⟩,
   ⟨"תשפ״ג, 548", "תיקון מס׳ 3", "https://fs.knesset.gov.il/25/law/25_lsr_2997865.pdf"⟩,
-  ⟨"בג״ץ 5658/23", "התנועה למען איכות השלטון בישראל נ׳ הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/23/580/056/V31&amp;fileName\x0223056580_V31.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 5658/23", "התנועה למען איכות השלטון בישראל נ׳ הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/23/580/056/V31&fileName=23056580_V31.pdf&type=4"⟩,
   ⟨"תשפ״ה, 434", "תיקון מס׳ 4", "https://fs.knesset.gov.il/25/law/25_lsr_6165425.pdf"⟩
 ]
 

@@ -3460,7 +3460,7 @@ def law_4223_publications : List Publication := [
   ⟨"144", "תיקון מס׳ 34", "https://fs.knesset.gov.il/14/law/14_lsr_211477.pdf"⟩,
   ⟨"199", "תיקון מס׳ 17 לפקודת בתי הסוהר", "https://fs.knesset.gov.il/14/law/14_lsr_211638.pdf"⟩,
   ⟨"278", "תיקון מס׳ 32 (תיקון)", "https://fs.knesset.gov.il/14/law/14_lsr_211528.pdf"⟩,
-  ⟨"בג״ץ 6055/95", "בג״ץ שגיא צמח נ׳ שר הביטחון", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/95/550/060/I15&amp;fileName\x0295060550_I15.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 6055/95", "בג״ץ שגיא צמח נ׳ שר הביטחון", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/95/550/060/I15&fileName=95060550_I15.pdf&type=4"⟩,
   ⟨"תש״ס, 152", "תיקון מס׳ 36", "https://fs.knesset.gov.il/15/law/15_lsr_300193.pdf"⟩,
   ⟨"תשס״ב, 244", "תיקון מס׳ 32 לחוק בתי המשפט", "https://fs.knesset.gov.il/15/law/15_lsr_300468.pdf"⟩,
   ⟨"417", "ת״ט", "https://fs.knesset.gov.il/15/law/15_lsr_300492.pdf"⟩,

@@ -57,7 +57,7 @@ def law_1738904_publications : List Publication := [
   ⟨"י״פ תשכ״ט, 1792", "הודעה על סוגים של עובדי מדינה שעליהם יחולו האיסורים המנויים בחוק", "https://olaw.org.il/yalkut/yalkut-1536.pdf"⟩,
   ⟨"תשל״ז, 938", "הודעה על סוגים של עובדי המדינה עליהם יחולו האיסורים המנויים בחוק", "https://olaw.org.il/yalkut/yalkut-2301.pdf"⟩,
   ⟨"ס״ח תשנ״ב, 197", "תיקון מס׳ 26 לחוק הבחירות לכנסת", "https://fs.knesset.gov.il/12/law/12_lsr_210870.pdf"⟩,
-  ⟨"בג״ץ 19411-08-24", "אברמוביץ׳ נ׳ הכנסת – צו מוחלט", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/8/19/2024-8-19411-26-2&amp;fileName\x023b79a319a0010000090037f6b2b3edea&amp;type\x024"⟩
+  ⟨"בג״ץ 19411-08-24", "אברמוביץ׳ נ׳ הכנסת – צו מוחלט", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/8/19/2024-8-19411-26-2&fileName=3b79a319a0010000090037f6b2b3edea&type=4"⟩
 ]
 
 /-- הודעה על סוגים של עובדי מדינה שעליהם יחולו האיסורים המנויים בחוק -/

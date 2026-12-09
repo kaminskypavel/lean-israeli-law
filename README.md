@@ -37,8 +37,8 @@ the proof fails. Every count below is the length of such proved lists.
 | Check | Checked | Not found | List |
 |---|--:|--:|---|
 | A reference to an anchor of the same law (`{{ח:פנימי}}`) | <!-- internal --> 141,229 | <!-- internal_faults --> 450 | [faults-internal.csv](results/faults-internal.csv) |
-| A reference to another law (`{{ח:חיצוני}}`) | <!-- external --> 123,617 | <!-- external_faults --> 621 | [faults-external.csv](results/faults-external.csv) |
-| A reference to a section of another law | <!-- cross --> 68,827 | <!-- cross_faults --> 277 | [faults-cross.csv](results/faults-cross.csv) |
+| A reference to another law (`{{ח:חיצוני}}`) | <!-- external --> 123,617 | <!-- external_faults --> 617 | [faults-external.csv](results/faults-external.csv) |
+| A reference to a section of another law | <!-- cross --> 68,830 | <!-- cross_faults --> 279 | [faults-cross.csv](results/faults-cross.csv) |
 | A definition borrowed from another law ("כהגדרתו בחוק...") | <!-- borrowed --> 11,931 | <!-- borrowed_faults --> 4,252 | [faults-borrowed.csv](results/faults-borrowed.csv) |
 
 These are faults in the Wikisource text, not claims that a law is wrong. A broken reference can be a slip in the
@@ -108,7 +108,7 @@ python3 tools/build_serial.py --all           # the whole book, one module at a 
 
 CI builds the whole book on every push ([`.github/workflows/build.yml`](.github/workflows/build.yml)).
 `tools/build_serial.py` builds one module at a time on purpose: a bare `lake build Book` runs one Lean process
-per core, each taking up to 1.6 GB.
+per core, each taking up to 1.8 GB.
 
 ## Limits
 

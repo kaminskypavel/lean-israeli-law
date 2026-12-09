@@ -29,6 +29,10 @@ ITEM_START = re.compile(r"\{\{ח:ת+\s*[|}]")
 BORROW = re.compile(r"כ(?:הגדרת|משמעות|מובנ)[\w֐-׿]*")
 SHORT_NAME = re.compile(r"\((?:להלן|בחוק זה)\s*[–־-]\s*([^()]{1,80}?)\)")
 YEAR = re.compile(r"[–־-]\s*((?:18|19|20)\d\d)\b")
+HIDDEN = ("עוגן", "סוג", "id")  # named parameters that are markup, not text
+PLACEHOLDER = re.compile(r"\x00(\d+)\x00")
+BRACES = re.compile(r"\{\{|\}\}")
+SPLIT_TOKENS = re.compile(r"\{\{|\[\[|\}\}|\]\]|\|")
 INVISIBLE = {"התחלה", "סוף", "סוגר", "מפריד", "פתיח-התחלה", "מבוא", "מאגר", "מאגר2", "כותרת", "תיבה"}
 
 
@@ -36,43 +40,29 @@ INVISIBLE = {"התחלה", "סוף", "סוגר", "מפריד", "פתיח-התח�
 
 def _close(text, i):
     """End (index after the closing braces) of the template opening at text[i], or None."""
-    j, depth = i + 2, 1
-    while j < len(text):
-        if text.startswith("{{", j):
-            depth += 1
-            j += 2
-        elif text.startswith("}}", j):
-            depth -= 1
-            j += 2
-            if not depth:
-                return j
-        else:
-            j += 1
+    depth = 1
+    for m in BRACES.finditer(text, i + 2):
+        depth += 1 if m.group() == "{{" else -1
+        if not depth:
+            return m.end()
     return None
 
 
 def _split(inner):
     """Template name, positional params and named params of a template's inside.
     A pipe inside a nested template or a wiki link does not split."""
-    parts, cur, depth, j = [], [], 0, 0
-    while j < len(inner):
-        two = inner[j:j + 2]
-        if two in ("{{", "[["):
+    parts, depth, start = [], 0, 0
+    for m in SPLIT_TOKENS.finditer(inner):
+        t = m.group()
+        if t == "|":
+            if depth == 0:
+                parts.append(inner[start:m.start()])
+                start = m.end()
+        elif t in ("{{", "[["):
             depth += 1
-            cur.append(two)
-            j += 2
-        elif two in ("}}", "]]"):
-            depth -= 1
-            cur.append(two)
-            j += 2
-        elif inner[j] == "|" and depth == 0:
-            parts.append("".join(cur))
-            cur = []
-            j += 1
         else:
-            cur.append(inner[j])
-            j += 1
-    parts.append("".join(cur))
+            depth -= 1
+    parts.append(inner[start:])
     pos, named = [], {}
     for p in parts[1:]:
         k, eq, v = p.partition("=")
@@ -98,9 +88,10 @@ def templates(text):
 
 
 def norm(anchor):
-    """Anchor or title as the wiki compares it: entities decoded, underscores are
-    spaces, whitespace collapsed."""
-    return re.sub(r"\s+", " ", html.unescape(anchor).replace("_", " ")).strip()
+    """Anchor or title as the wiki compares it: entities decoded, direction marks
+    dropped, underscores are spaces, whitespace collapsed."""
+    s = re.sub("[\u200e\u200f\u202a-\u202e]", "", html.unescape(anchor))
+    return re.sub(r"\s+", " ", s.replace("_", " ")).strip()
 
 
 def base(anchor):
@@ -209,7 +200,7 @@ def _template(raw):
             return render(shown)
         if short == "הערה":
             return " [" + " ".join(render(p) for p in pos) + "] "
-        visible = pos + [v for k, v in named.items() if k not in ("עוגן", "סוג", "id")]
+        visible = pos + [v for k, v in named.items() if k not in HIDDEN]
         return " " + " ".join(render(p) for p in visible) + " "
     if name == "ש":
         return "\n"
@@ -222,7 +213,7 @@ def _template(raw):
 
 
 def _expand(s, temps):
-    return re.sub(r"\x00(\d+)\x00", lambda m: _template(temps[int(m.group(1))]), _plain(s))
+    return PLACEHOLDER.sub(lambda m: _template(temps[int(m.group(1))]), _plain(s))
 
 
 def render(s):
@@ -261,7 +252,7 @@ def year_of(title):
 
 def _terms(item):
     """Terms a definition item defines: the quoted terms before its dash."""
-    head = re.split(r"\s[–־-]\s", item, maxsplit=1)[0] if re.search(r"\s[–־-]\s", item) else item
+    head = re.split(r"\s[–־-]\s", item, maxsplit=1)[0]
     terms = [t.strip() for t in QUOTED.findall(head) if t.strip()]
     if not terms:
         m = QUOTED.search(item)
@@ -278,7 +269,8 @@ def document(wikitext):
     definitions: (term, key, site)
     borrows: (site, key, term, cited page, cited anchor)
     publications: (citation, label, url)"""
-    prot, temps = _protect(_body(wikitext))
+    body = _body(wikitext)
+    prot, temps = _protect(body)
     provs = [dict(kind="preamble", anchor="", number="", heading="", amendment="", cut=0, at=0)]
 
     # Cut the page at each section, item, heading, signature block and anchored row.
@@ -294,21 +286,20 @@ def document(wikitext):
         if not MARKER.fullmatch(short):
             continue
         shown = [_line(render(x)) for x in pos]
-        other = _line(render(named.get("אחר", "")))  # a second numbering, shown in brackets
-        extra = [_line(render(v)) for k, v in named.items() if k not in ("עוגן", "סוג", "id", "אחר")]
+        old_number = _line(render(named.get("אחר", "")))
+        extra = [_line(render(v)) for k, v in named.items() if k not in HIDDEN + ("אחר",)]
         amendment = " ".join(x for x in shown[2:] + extra if x)
         heading = shown[1] if len(shown) > 1 else ""
+        number = " ".join(x for x in shown[:1] + [old_number] if x)
         if short == "סעיף":
-            prov = dict(kind="clause", anchor=norm(f"סעיף {pos[0]}") if pos else "",
-                        number=" ".join(x for x in [shown[0] if shown else "", other] if x))
+            prov = dict(kind="clause", anchor=norm(f"סעיף {pos[0]}") if pos else "", number=number)
         elif short == "סעיף*":
-            prov = dict(kind="clause", anchor=norm(named.get("עוגן", "")),
-                        number=" ".join(x for x in [shown[0] if shown else "", other] if x))
+            prov = dict(kind="clause", anchor=norm(named.get("עוגן", "")), number=number)
         elif short == "חתימות":
-            prov = dict(kind="signatures", anchor="", number=other, lead=" ".join(shown) + "\n")
+            prov = dict(kind="signatures", anchor="", number=old_number, lead=" ".join(shown) + "\n")
             heading = amendment = ""
         else:
-            prov = dict(kind="division", anchor=norm(pos[0]) if pos else "", number=other)
+            prov = dict(kind="division", anchor=norm(pos[0]) if pos else "", number=old_number)
         prov.update(heading=heading, amendment=amendment)
         prov.update(cut=m.start(), at=m.end())
         provs.append(prov)
@@ -318,7 +309,7 @@ def document(wikitext):
         seg = prot[p.pop("at"):nxt["cut"]]
         site = p["anchor"] or site
         p["text"] = _tidy(p.pop("lead", "") + _expand(seg, temps))
-        raw = re.sub(r"\x00(\d+)\x00", lambda m: temps[int(m.group(1))], seg)
+        raw = PLACEHOLDER.sub(lambda m: temps[int(m.group(1))], seg)
         for m in DEF_ITEM.finditer(raw):
             following = ITEM_START.search(raw, m.end())
             eol = raw.find("\n", m.end())
@@ -348,8 +339,8 @@ def document(wikitext):
     if not provs[0]["text"] and len(provs) > 1:
         provs.pop(0)
     publications = [(_line(render(pos[0])) if pos else "", _line(render(pos[1])) if len(pos) > 1 else "",
-                     pos[2].strip() if len(pos) > 2 else "")
-                    for name, pos, _ in templates(_body(wikitext)) if name == "תיבה"]
+                     html.unescape(pos[2].replace("\x02", "=")).strip() if len(pos) > 2 else "")
+                    for name, pos, _ in templates(body) if name == "תיבה"]
     return dict(provisions=provs, definitions=definitions, borrows=borrows, publications=publications)
 
 

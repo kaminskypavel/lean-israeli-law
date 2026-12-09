@@ -448,7 +448,7 @@ def law_293909_publications : List Publication := [
   ⟨"תשס״ז, 36", "תיקון מס׳ 8", "https://fs.knesset.gov.il/17/law/17_lsr_300136.pdf"⟩,
   ⟨"תשס״ח, 670", "תיקון מס׳ 52 לחוק בתי המשפט", "https://fs.knesset.gov.il/17/law/17_lsr_300810.pdf"⟩,
   ⟨"717", "תיקון מס׳ 14 לחוק הנוער (שפיטה, ענישה ודרכי טיפול)", "https://fs.knesset.gov.il/17/law/17_lsr_300115.pdf"⟩,
-  ⟨"בג״ץ 2605/05", "בג״ץ 2605/05 המרכז האקדמי למשפט ולעסקים נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/05/050/026/n39&amp;fileName\x0205026050_n39.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 2605/05", "בג״ץ 2605/05 המרכז האקדמי למשפט ולעסקים נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/05/050/026/n39&fileName=05026050_n39.pdf&type=4"⟩,
   ⟨"תשע״ב, 106", "תיקון מס׳ 11", "https://fs.knesset.gov.il/18/law/18_lsr_301404.pdf"⟩,
   ⟨"114", "תיקון מס׳ 12", "https://fs.knesset.gov.il/18/law/18_lsr_301374.pdf"⟩,
   ⟨"390", "תיקון מס׳ 13", "https://fs.knesset.gov.il/18/law/18_lsr_301453.pdf"⟩,

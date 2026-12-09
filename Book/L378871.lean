@@ -1486,7 +1486,7 @@ def law_378871_publications : List Publication := [
   ⟨"תשפ״ו, 38", "תיקון מס׳ 138", "https://fs.knesset.gov.il/25/law/25_lsr_10234830.pdf"⟩,
   ⟨"361", "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026)", "https://fs.knesset.gov.il/25/law/25_lsr_12224370.pdf"⟩,
   ⟨"1034", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשל״ב, 388", "החלפת התוספת לפקודה", "https://olaw.org.il/takanot/takanot-2785.pdf"⟩,
   ⟨"תשמ״ו, 1142", "תקנות התעבורה (תיקון מס׳ 8)", "https://olaw.org.il/takanot/takanot-4951.pdf"⟩,
   ⟨"תשמ״ז, 382", "תקנות התעבורה (תיקון מס׳ 10)", "https://olaw.org.il/takanot/takanot-5002.pdf"⟩,

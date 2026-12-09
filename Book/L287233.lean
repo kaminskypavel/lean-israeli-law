@@ -2189,7 +2189,7 @@ def law_287233_publications : List Publication := [
   ⟨"תשפ״ה, 480", "תיקון מס׳ 81", "https://fs.knesset.gov.il/25/law/25_lsr_6191520.pdf"⟩,
   ⟨"670", "תיקון מס׳ 82 – הוראת שעה", "https://fs.knesset.gov.il/25/law/25_lsr_7267277.pdf"⟩,
   ⟨"תשפ״ו, 1026", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"י״פ תשמ״ד, 1417", "הודעה על תחילת החוק", "https://olaw.org.il/yalkut/yalkut-3020.pdf"⟩,
   ⟨"ק״ת תשמ״ה, 1141", "שינוי התוספת לחוק", "https://olaw.org.il/takanot/takanot-4794.pdf"⟩,
   ⟨"תשנ״ו, 130", "שינוי התוספת לחוק", "https://olaw.org.il/takanot/takanot-5713.pdf"⟩,

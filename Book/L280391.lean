@@ -152,7 +152,7 @@ def law_280391_publications : List Publication := [
   ⟨"ס״ח תשס״ח, 72", "חוק סדר הדין הפלילי (סמכויות אכיפה – נתוני תקשורת)", "https://fs.knesset.gov.il/17/law/17_lsr_300150.pdf"⟩,
   ⟨"תשע״ט, 253", "תיקון מס׳ 21 לחוק ההגבלים העסקיים", "https://fs.knesset.gov.il/20/law/20_lsr_528392.pdf"⟩,
   ⟨"ק״ת תש״ף, 772", "תקנות שעת חירום (נתוני מיקום)", "https://olaw.org.il/takanot/takanot-8390.pdf"⟩,
-  ⟨"בג״ץ 2109/20", "צו ביניים בבג״ץ 2109/20", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/20/090/021/V09&amp;fileName\x0220021090_V09.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 2109/20", "צו ביניים בבג״ץ 2109/20", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/20/090/021/V09&fileName=20021090_V09.pdf&type=4"⟩,
   ⟨"ק״ת תש״ף, 898", "תיקון לתקנות שעת חירום (נתוני מיקום)", "https://olaw.org.il/takanot/takanot-8420.pdf"⟩,
   ⟨"1086", "תיקון מס׳ 2 לתקנות שעת חירום (נתוני מיקום)", "https://olaw.org.il/takanot/takanot-8479.pdf"⟩,
   ⟨"1116", "תיקון מס׳ 3 לתקנות שעת חירום (נתוני מיקום)", "https://olaw.org.il/takanot/takanot-8489.pdf"⟩,
@@ -160,7 +160,7 @@ def law_280391_publications : List Publication := [
   ⟨"ס״ח תשפ״ב, 965", "תיקון מס׳ 76 לחוק התקשורת (בזק ושידורים)", "https://fs.knesset.gov.il/24/law/24_lsr_644019.pdf"⟩,
   ⟨"תשפ״ה, 44", "תיקון מס׳ 3", "https://fs.knesset.gov.il/25/law/25_lsr_5154805.pdf"⟩,
   ⟨"תשפ״ו, 1032", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק סדר הדין הפלילי (סמכויות אכיפה – נתוני תקשורת), התשס״ח–2007 -/

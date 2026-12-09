@@ -5789,7 +5789,7 @@ def law_8989_publications : List Publication := [
   ⟨"954", "תיקון מס׳ 247 [במקור: הגדלת נקודות זיכוי להורים – הוראת שעה]", "https://fs.knesset.gov.il/20/law/20_lsr_385253.pdf"⟩,
   ⟨"1048", "תיקון מס׳ 241", "https://fs.knesset.gov.il/20/law/20_lsr_390344.pdf"⟩,
   ⟨"1050", "תיקון מס׳ 6 לחוק סיוע לשדרות וליישובי הנגב המערבי (הוראת שעה)", "https://fs.knesset.gov.il/20/law/20_lsr_390348.pdf"⟩,
-  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לוועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/16/420/100/o23&amp;fileName\x0216100420_o23.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לוועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/16/420/100/o23&fileName=16100420_o23.pdf&type=4"⟩,
   ⟨"1092", "תיקון מס׳ 242", "https://fs.knesset.gov.il/20/law/20_lsr_390361.pdf"⟩,
   ⟨"1109, 1109", "תיקון והוראת שעה לחוק הטבות במס וייעוץ במס (תיקוני חקיקה)", "https://fs.knesset.gov.il/20/law/20_lsr_390363.pdf"⟩,
   ⟨"1199", "חוק העיצובים", "https://fs.knesset.gov.il/20/law/20_lsr_390481.pdf"⟩,

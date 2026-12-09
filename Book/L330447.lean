@@ -1301,7 +1301,7 @@ def law_330447_publications : List Publication := [
   ⟨"ס״ח תשע״ז, 217", "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2017 ו־2018)", "https://fs.knesset.gov.il/20/law/20_lsr_366872.pdf"⟩,
   ⟨"428", "תיקון מס׳ 192 לחוק הביטוח הלאומי", "https://fs.knesset.gov.il/20/law/20_lsr_369728.pdf"⟩,
   ⟨"572", "חוק שינויים בהסדר תקופת הלידה וההורות (תיקוני חקיקה)", "https://fs.knesset.gov.il/20/law/20_lsr_382405.pdf"⟩,
-  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/16/420/100/o23&amp;fileName\x0216100420_o23.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/16/420/100/o23&fileName=16100420_o23.pdf&type=4"⟩,
   ⟨"תשע״ח, 164", "תיקון מס׳ 200 לחוק הביטוח הלאומי", "https://fs.knesset.gov.il/20/law/20_lsr_489287.pdf"⟩,
   ⟨"512, 523", "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2019)", "https://fs.knesset.gov.il/20/law/20_lsr_491980.pdf"⟩,
   ⟨"תשפ״א, 20", "תיקון מס׳ 6", "https://fs.knesset.gov.il/23/law/23_lsr_583864.pdf"⟩,

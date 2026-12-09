@@ -534,7 +534,7 @@ def law_379986_publications : List Publication := [
   ⟨"2812", "תיקון מס׳ 36", "https://olaw.org.il/takanot/takanot-9298.pdf"⟩,
   ⟨"2866", "הודעה על החלטת ועדת החוקה חוק ומשפט של הכנסת לגבי החלק הנותר בתיקון מס׳ 35", "https://olaw.org.il/takanot/takanot-9303.pdf"⟩,
   ⟨"2866", "הודעה על החלטת ועדת החוקה חוק ומשפט של הכנסת לגבי תיקון מס׳ 36", "https://olaw.org.il/takanot/takanot-9303.pdf"⟩,
-  ⟨"בג״ץ 5469/20", "ביטול תקנה 24(1) לתקנות", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/20/690/054/V13&amp;fileName\x0220054690_V13.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 5469/20", "ביטול תקנה 24(1) לתקנות", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/20/690/054/V13&fileName=20054690_V13.pdf&type=4"⟩,
   ⟨"2898", "תיקון מס׳ 37", "https://olaw.org.il/takanot/takanot-9311.pdf"⟩,
   ⟨"2940", "תיקון מס׳ 38", "https://olaw.org.il/takanot/takanot-9319.pdf"⟩,
   ⟨"2964", "הודעה על פקיעת תוקפן של הוראות בתיקון מס׳ 35", "https://olaw.org.il/takanot/takanot-9324.pdf"⟩,

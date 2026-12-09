@@ -17,14 +17,11 @@ W = 720
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
 
-# GitHub's own text and border colors per theme, plus the hero's indigo and vermilion.
-# good / none / fault validated with the dataviz palette checker (adjacent pairs pass;
-# gray is the neutral "no verdict" on purpose).
 THEMES = {
     "light": dict(ink="#1f2328", mute="#59636e", line="#d1d9e0", node="#f6f8fa",
-                  accent="#3b3486", accent_tint="#efeefb", fault="#d4502b", good="#1a7f37", none="#8c959f"),
+                  accent="#3b3486", accent_tint="#efeefb", fault="#d4502b", none="#8c959f"),
     "dark": dict(ink="#e6edf3", mute="#9198a1", line="#3d444d", node="#151b23",
-                 accent="#a9a3f5", accent_tint="#1d1a3a", fault="#e8643c", good="#3fb950", none="#6e7681"),
+                 accent="#a9a3f5", accent_tint="#1d1a3a", fault="#e8643c", none="#6e7681"),
 }
 
 
@@ -46,11 +43,6 @@ def text(x, y, s, size, fill, weight=400, anchor="start", family=None):
     fam = f' font-family="{family}"' if family else ""
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
             f'text-anchor="{anchor}"{fam}>{s}</text>')
-
-
-def tw(s, size):
-    """Rough rendered width of sans text; good enough to lay out legend items."""
-    return len(s) * size * 0.5
 
 
 def pipeline(D, c):
@@ -86,7 +78,7 @@ def pipeline(D, c):
 
 
 def refs(D):
-    return D["internal"] + D["external"] + D["cross"] + D["borrowed"]
+    return D["internal"] + D["external"]
 
 
 def ref_faults(D):
@@ -123,7 +115,8 @@ def faults(D, c):
 
 
 def main():
-    D = json.load(open("results/summary.json"))
+    with open("results/summary.json") as f:
+        D = json.load(f)
     os.makedirs(OUT, exist_ok=True)
     for theme, c in THEMES.items():
         for name, draw in (("pipeline", pipeline), ("faults", faults)):

@@ -674,7 +674,7 @@ def law_284686_publications : List Publication := [
   ⟨"תשפ״ה, 386", "חוק להשגת יעדי התקציב וליישום המדיניות הכלכלית לשנת התקציב 2025 (תיקוני חקיקה)", "https://fs.knesset.gov.il/25/law/25_lsr_6133485.pdf"⟩,
   ⟨"תשפ״ו, 768", "חוק הבחירות לכנסת העשרים ושש (הוראות מיוחדות ותיקוני חקיקה)", "https://fs.knesset.gov.il/25/law/25_lsr_14147458.pdf"⟩,
   ⟨"1030", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשפ״ג, 962", "צו פנייה לגופים ציבוריים באמצעי קשר דיגיטליים (תיקון מס׳ 2 והוראת שעה) (דחיית יום התחילה לעניין יחיד)", "https://olaw.org.il/takanot/takanot-10534.pdf"⟩,
   ⟨"תשפ״ו, 2448", "צו הגנת הסביבה (ייעול הליכי רישוי סביבתי) (תיקוני חקיקה) (דחיית היום הקובע)", "https://olaw.org.il/takanot/takanot-12481.pdf"⟩
 ]

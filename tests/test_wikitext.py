@@ -3,8 +3,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, "tools")
+import wikitext  # noqa: E402
 from wikitext import base, document, lost_words, match_key, norm, parse, title_of, year_of  # noqa: E402
 
 SAMPLE = """{{ח:התחלה}}
@@ -42,6 +44,9 @@ class ParseTest(unittest.TestCase):
 
     def test_subsection_reference_points_at_section(self):
         self.assertEqual(base("סעיף_2(ב)(1)"), "סעיף 2")
+
+    def test_direction_marks_are_dropped(self):
+        self.assertEqual(norm("חוק X\u200f#סעיף_1\u200e"), "חוק X#סעיף 1")
 
     def test_entities_are_decoded(self):
         self.assertEqual(norm("צו הגז (מכלי גפ&quot;מ)"), 'צו הגז (מכלי גפ"מ)')
@@ -88,6 +93,10 @@ class DocumentTest(unittest.TestCase):
             ("ס״ח תשכ״ג, 136", "חוק פיצויי פיטורים", "https://fs.knesset.gov.il/5/law/5_lsr_207660.pdf")])
         self.assertFalse(any("פיצויי" in p["text"] for p in d["provisions"]))
 
+    def test_publication_url_is_decoded(self):
+        page = "{{ח:התחלה}}\n{{ח:סעיף|1}}\nא.\n{{ח:תיבה|ס״ח|חוק|https://x.il/d?p{{=}}1&amp;q{{=}}2}}\n{{ח:סוף}}"
+        self.assertEqual(document(page)["publications"], [("ס״ח", "חוק", "https://x.il/d?p=1&q=2")])
+
     def test_title_and_year(self):
         self.assertEqual(title_of(SAMPLE, "x"), "חוק לדוגמה, התשפ״ז–2026")
         self.assertEqual(year_of("חוק חופש המידע, התשנ״ח–1998"), 1998)
@@ -105,6 +114,12 @@ class CoverageTest(unittest.TestCase):
     def test_reference_target_is_not_a_visible_word(self):
         page = "{{ח:התחלה}}\n{{ח:סעיף|2|ביצוע {{ח:פנימי|תוספת 1|התוספת}}}}\n{{ח:סוף}}"
         self.assertFalse(lost_words(page, "", document(page)))
+
+    def test_coverage_does_not_trust_the_renderer(self):
+        with mock.patch.object(wikitext, "render", lambda s: ""):
+            d = document(SAMPLE)
+            lost = lost_words(SAMPLE, title_of(SAMPLE, "x"), d)
+        self.assertTrue(lost)
 
     def test_a_dropped_word_is_reported(self):
         d = doc()

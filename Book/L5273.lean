@@ -5776,7 +5776,7 @@ def law_5273_publications_1 : List Publication := [
   ⟨"681", "תיקון מס׳ 60 לחוק עבודת נשים", "https://fs.knesset.gov.il/20/law/20_lsr_501308.pdf"⟩,
   ⟨"708", "תיקון מס׳ 207", "https://fs.knesset.gov.il/20/law/20_lsr_502445.pdf"⟩,
   ⟨"823", "תיקון מס׳ 208", "https://fs.knesset.gov.il/20/law/20_lsr_504187.pdf"⟩,
-  ⟨"בג״ץ 3390/16", "בג״ץ 3390/16 עדאלה נ׳ הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/16/900/033/O42&amp;fileName\x0216033900_O42.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 3390/16", "בג״ץ 3390/16 עדאלה נ׳ הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/16/900/033/O42&fileName=16033900_O42.pdf&type=4"⟩,
   ⟨"תשע״ט, 151", "תיקון מס׳ 209", "https://fs.knesset.gov.il/20/law/20_lsr_528246.pdf"⟩,
   ⟨"152", "תיקון מס׳ 210", "https://fs.knesset.gov.il/20/law/20_lsr_528249.pdf"⟩,
   ⟨"233", "תיקון מס׳ 137 לחוק העונשין", "https://fs.knesset.gov.il/20/law/20_lsr_528388.pdf"⟩,

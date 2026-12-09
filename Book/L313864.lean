@@ -167,7 +167,7 @@ def law_313864_publications : List Publication := [
   ⟨"תשס״ד, 92", "חוק המדיניות הכלכלית לשנת הכספים 2004 (תיקוני חקיקה)", "https://fs.knesset.gov.il/16/law/16_lsr_299603.pdf"⟩,
   ⟨"תשס״ה, 952", "תיקון מס׳ 10 לפקודת הנזיקין", "https://fs.knesset.gov.il/16/law/16_lsr_299844.pdf"⟩,
   ⟨"953", "תיקון מס׳ 7", "https://fs.knesset.gov.il/16/law/16_lsr_303796.pdf"⟩,
-  ⟨"בג״ץ 8276/05", "ביטול סעיף 5ג לחוק", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/05/760/082/a13&amp;fileName\x0205082760_a13.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 8276/05", "ביטול סעיף 5ג לחוק", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/05/760/082/a13&fileName=05082760_a13.pdf&type=4"⟩,
   ⟨"תשע״ב, 522", "תיקון מס׳ 8", "https://fs.knesset.gov.il/18/law/18_lsr_300908.pdf"⟩,
   ⟨"תשע״ז, 240", "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2017 ו־2018)", "https://fs.knesset.gov.il/20/law/20_lsr_366872.pdf"⟩
 ]

@@ -2291,7 +2291,7 @@ def law_348322_publications : List Publication := [
   ⟨"תשפ״ה, 632", "תיקון מס׳ 4 – הוראת שעה – נגיף הקורונה החדש (תיקון מס׳ 3)", "https://fs.knesset.gov.il/25/law/25_lsr_6802860.pdf"⟩,
   ⟨"תשפ״ו, 236", "תיקון מס׳ 9", "https://fs.knesset.gov.il/25/law/25_lsr_10981603.pdf"⟩,
   ⟨"1031", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשפ״ב, 195", "שינוי התוספת הראשונה לחוק", "https://olaw.org.il/takanot/takanot-9676.pdf"⟩,
   ⟨"ק״ת תשפ״ב, 2362", "צו (הארכת התקופה הקובעת לעניין הגשת בקשה לעיכוב הליכים לשם גיבוש הסדר חוב – נגיף הקורונה החדש)", "https://olaw.org.il/takanot/takanot-10057.pdf"⟩,
   ⟨"4058", "צו (הארכת התקופה הקובעת לעניין הגשת בקשה לעיכוב הליכים לשם גיבוש הסדר חוב – נגיף הקורונה החדש)", "https://olaw.org.il/takanot/takanot-10530.pdf"⟩,

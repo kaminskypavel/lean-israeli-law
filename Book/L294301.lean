@@ -252,7 +252,7 @@ def law_294301_publications : List Publication := [
   ⟨"תשע״ח, 253", "תיקון מס׳ 34 לפקודת המשטרה", "https://fs.knesset.gov.il/20/law/20_lsr_491909.pdf"⟩,
   ⟨"תשפ״ב, 1149", "תיקון מס׳ 23 לחוק שוויון זכויות לאנשים עם מוגבלות", "https://fs.knesset.gov.il/24/law/24_lsr_651238.pdf"⟩,
   ⟨"תשפ״ו, 1023", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק שידורי טלוויזיה (כתוביות ושפת סימנים), התשס״ה–2005 -/

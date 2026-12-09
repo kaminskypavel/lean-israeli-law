@@ -899,10 +899,10 @@ def law_287313_publications : List Publication := [
   ⟨"תשע״ז, 328", "תיקון מס׳ 6", "https://fs.knesset.gov.il/20/law/20_lsr_366909.pdf"⟩,
   ⟨"928", "תיקון מס׳ 7", "https://fs.knesset.gov.il/20/law/20_lsr_382861.pdf"⟩,
   ⟨"930", "תיקון מס׳ 8", "https://fs.knesset.gov.il/20/law/20_lsr_385248.pdf"⟩,
-  ⟨"בג״ץ 2728/17", "צו ארעי", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/17/280/027/k14&amp;fileName\x0217027280_k14.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 2728/17", "צו ארעי", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/17/280/027/k14&fileName=17027280_k14.pdf&type=4"⟩,
   ⟨"תשע״ח, 910, 910", "תיקון מס׳ 8 (תיקון)", "https://fs.knesset.gov.il/20/law/20_lsr_504229.pdf"⟩,
   ⟨"תשפ״ו, 1033", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשע״ה, 1108", "דחיית תחילתו של החוק", "https://olaw.org.il/takanot/takanot-7504.pdf"⟩,
   ⟨"1330", "דחיית תחילתו של החוק (מס׳ 2)", "https://olaw.org.il/takanot/takanot-7527.pdf"⟩
 ]

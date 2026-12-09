@@ -763,7 +763,7 @@ def law_294318_publications : List Publication := [
   ⟨"תשפ״ה, 482", "תיקון מס׳ 7 – הוראת שעה (תיקון)", "https://fs.knesset.gov.il/25/law/25_lsr_6191528.pdf"⟩,
   ⟨"תשפ״ו, 486", "תיקון מס׳ 8 – הוראת שעה", "https://fs.knesset.gov.il/25/law/25_lsr_12432815.pdf"⟩,
   ⟨"1022, 1023", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"י״פ תשע״ח, 10385", "הודעה על סכומים מעודכנים", ""⟩,
   ⟨"תשע״ט, 6384", "הודעה על סכומים מעודכנים", ""⟩,
   ⟨"תש״ף, 2631", "הודעה על סכומים מעודכנים", ""⟩,

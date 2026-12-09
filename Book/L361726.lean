@@ -966,7 +966,7 @@ def law_361726_publications : List Publication := [
   ⟨"תש״ף, 382", "הוראות הבחירות לכנסת (הוראות שעה לבחירות לכנסת העשרים ושתיים)", "https://olaw.org.il/takanot/takanot-8320.pdf"⟩,
   ⟨"ס״ח תש״ף, 8", "חוק הבחירות לכנסת העשרים ושלוש (הוראות מיוחדות)", "https://fs.knesset.gov.il/22/law/22_lsr_566892.pdf"⟩,
   ⟨"ס״ח תשפ״א, 201", "חוק הבחירות לכנסת העשרים וארבע (הוראות מיוחדות ותיקוני חקיקה)", "https://fs.knesset.gov.il/23/law/23_lsr_593509.pdf"⟩,
-  ⟨"תשפ״א, [לא פורסם]", "הוראות הבחירות לכנסת (אחריות להעברת חומר ההצבעה וטיפול במעטפות ההצבעה) (הוראת שעה)", "https://www.gov.il/files/bechirot/Regulations&amp;Rules/17delivery_of_voting_materials.pdf"⟩,
+  ⟨"תשפ״א, [לא פורסם]", "הוראות הבחירות לכנסת (אחריות להעברת חומר ההצבעה וטיפול במעטפות ההצבעה) (הוראת שעה)", "https://www.gov.il/files/bechirot/Regulations&Rules/17delivery_of_voting_materials.pdf"⟩,
   ⟨"ס״ח תשפ״ב, 908", "חוק הבחירות לכנסת העשרים וחמש (הוראות מיוחדות ותיקוני חקיקה)", "https://fs.knesset.gov.il/24/law/24_lsr_628986.pdf"⟩,
   ⟨"ק״ת תשפ״ג, 194", "הוראות הבחירות לכנסת (הוראות שעה לבחירות לכנסת העשרים וחמש)", "https://olaw.org.il/takanot/takanot-10372.pdf"⟩,
   ⟨"תשפ״ה, 1878", "תיקון", "https://olaw.org.il/takanot/takanot-11897.pdf"⟩,

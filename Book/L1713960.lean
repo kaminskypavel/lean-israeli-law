@@ -705,7 +705,7 @@ def law_1713960_publications : List Publication := [
   ⟨"י״פ תשס״ז, 3496", "תיקון מס׳ 21", "https://olaw.org.il/yalkut/yalkut-5691.pdf"⟩,
   ⟨"תשס״ח, 4635", "תיקון מס׳ 22", "https://olaw.org.il/yalkut/yalkut-5847.pdf"⟩,
   ⟨"תשע״א, 1280", "תיקון מס׳ 23", "https://olaw.org.il/yalkut/yalkut-6165.pdf"⟩,
-  ⟨"בג״ץ 2021/11", "ועקנין נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/11/210/020/s15&amp;fileName\x0211020210_s15.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 2021/11", "ועקנין נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/11/210/020/s15&fileName=11020210_s15.pdf&type=4"⟩,
   ⟨"תשע״ד, 46", "תיקון מס׳ 24", "https://olaw.org.il/yalkut/yalkut-6659.pdf"⟩,
   ⟨"תשע״ז, 508", "תיקון מס׳ 25", "https://olaw.org.il/yalkut/yalkut-7372.pdf"⟩,
   ⟨"תשפ״ב, 1436", "תיקון מס׳ 26", "https://olaw.org.il/yalkut/yalkut-9998.pdf"⟩

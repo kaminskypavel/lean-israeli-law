@@ -99,7 +99,7 @@ def law_294324_publications : List Publication := [
   ⟨"תשע״ה, 292", "תיקון מס׳ 2 לחוק השידור הציבורי", "https://fs.knesset.gov.il/20/law/20_lsr_313946.pdf"⟩,
   ⟨"תשע״ו, 656", "תיקון מס׳ 4 לחוק השידור הציבורי הישראלי", "https://fs.knesset.gov.il/20/law/20_lsr_324296.pdf"⟩,
   ⟨"תשפ״ו, 1034", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק גלי צה״ל – שידורי רדיו של צבא הגנה לישראל (שידורי חסות ותשדירי שירות), התשס״ה–2005 -/

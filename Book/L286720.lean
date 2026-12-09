@@ -528,7 +528,7 @@ def law_286720_publications : List Publication := [
   ⟨"627", "תיקון מס׳ 2", "https://olaw.org.il/takanot/takanot-6094.pdf"⟩,
   ⟨"851", "תיקון מס׳ 3", "https://olaw.org.il/takanot/takanot-6109.pdf"⟩,
   ⟨"תשס״ב, 282", "הוראת שעה", "https://olaw.org.il/takanot/takanot-6144.pdf"⟩,
-  ⟨"בג״ץ 5623/00", "בג״ץ 5623/00, קסוטו סוכנויות ביטוח בע״מ נ׳ משרד האוצר", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/00/230/056/F17&amp;fileName\x0200056230_F17.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 5623/00", "בג״ץ 5623/00, קסוטו סוכנויות ביטוח בע״מ נ׳ משרד האוצר", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/00/230/056/F17&fileName=00056230_F17.pdf&type=4"⟩,
   ⟨"תשס״ג, 397", "תיקון", "https://olaw.org.il/takanot/takanot-6219.pdf"⟩,
   ⟨"תשס״ד, 2", "הוראת שעה [תשס״ב] (תיקון)", "https://olaw.org.il/takanot/takanot-6268.pdf"⟩,
   ⟨"897", "תיקון", "https://olaw.org.il/takanot/takanot-6333.pdf"⟩,

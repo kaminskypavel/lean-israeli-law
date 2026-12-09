@@ -272,7 +272,7 @@ def law_273419_publications : List Publication := [
   ⟨"תשפ״א, 382", "תיקון מס׳ 10", "https://fs.knesset.gov.il/24/law/24_lsr_605364.pdf"⟩,
   ⟨"תשפ״ג, 4", "תיקון מס׳ 11", "https://fs.knesset.gov.il/25/law/25_lsr_1443312.pdf"⟩,
   ⟨"72", "תיקון מס׳ 12", "https://fs.knesset.gov.il/25/law/25_lsr_2117656.pdf"⟩,
-  ⟨"בג״ץ 2412/23", "התנועה למען איכות השלטון בישראל נ. הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/23/120/024/M24&amp;fileName\x0223024120_M24.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 2412/23", "התנועה למען איכות השלטון בישראל נ. הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/23/120/024/M24&fileName=23024120_M24.pdf&type=4"⟩,
   ⟨"תשפ״ה, 634", "תיקון מס׳ 13", "https://fs.knesset.gov.il/25/law/25_lsr_6802943.pdf"⟩
 ]
 

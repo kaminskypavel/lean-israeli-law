@@ -93,7 +93,7 @@ def law_398248_publications : List Publication := [
   ⟨"תשל״ט, 1414", "תיקון", "https://olaw.org.il/takanot/takanot-3994.pdf"⟩,
   ⟨"תשנ״ב, 708", "תיקון", "https://olaw.org.il/takanot/takanot-5417.pdf"⟩,
   ⟨"תשנ״ג, 913", "תיקון", "https://olaw.org.il/takanot/takanot-5529.pdf"⟩,
-  ⟨"בג״ץ 6778/97", "האגודה לזכויות האזרח בישראל נ׳ השר לבטחון פנים ואח׳", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/97/780/067/A20&amp;fileName\x0297067780_A20.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 6778/97", "האגודה לזכויות האזרח בישראל נ׳ השר לבטחון פנים ואח׳", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/97/780/067/A20&fileName=97067780_A20.pdf&type=4"⟩,
   ⟨"תש״ע, 1398", "תיקון", "https://olaw.org.il/takanot/takanot-6911.pdf"⟩
 ]
 

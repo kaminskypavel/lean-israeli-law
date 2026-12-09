@@ -125,7 +125,7 @@ def law_287309_publications : List Publication := [
   ⟨"תשע״ז, 123", "חוק התכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2017 ו־2018)", "https://fs.knesset.gov.il/20/law/20_lsr_366409.pdf"⟩,
   ⟨"תשע״ח, 492", "חוק התכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2019)", "https://fs.knesset.gov.il/20/law/20_lsr_491979.pdf"⟩,
   ⟨"תשפ״ו, 1026", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק סיווג, סימון ואיסור שידורים מזיקים, התשס״א–2001 -/

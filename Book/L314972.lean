@@ -1274,7 +1274,7 @@ def law_314972_publications : List Publication := [
   ⟨"תשנ״ו, 379", "חוק הסדרת העיסוק בייעוץ השקעות ובניהול תיקי השקעות (תיקון)", "https://fs.knesset.gov.il/14/law/14_lsr_211359.pdf"⟩,
   ⟨"תשנ״ז, 10", "תיקון מס׳ 2 לחוק הסדרת העיסוק בייעוץ השקעות ובניהול תיקי השקעות", "https://fs.knesset.gov.il/14/law/14_lsr_211370.pdf"⟩,
   ⟨"80", "תיקון מס׳ 3 לחוק הסדרת העיסוק בייעוץ השקעות ובניהול תיקי השקעות", "https://fs.knesset.gov.il/14/law/14_lsr_211384.pdf"⟩,
-  ⟨"בג״ץ 1715/97", "בג״ץ לשכת מנהלי ההשקעו בישראל נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/97/150/017/a15&amp;fileName\x0297017150_a15.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 1715/97", "בג״ץ לשכת מנהלי ההשקעו בישראל נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/97/150/017/a15&fileName=97017150_a15.pdf&type=4"⟩,
   ⟨"תשנ״ח, 250", "תיקון מס׳ 4 לחוק הסדרת העיסוק בייעוץ השקעות ובניהול תיקי השקעות", "https://fs.knesset.gov.il/14/law/14_lsr_211518.pdf"⟩,
   ⟨"תשס״ב, 98", "חוק חופש העיסוק (הקלה בהגבלות – גיל, תושבות ועיסוק אחר) (תיקוני חקיקה)", "https://fs.knesset.gov.il/15/law/15_lsr_300449.pdf"⟩,
   ⟨"תשס״ד, 498", "תיקון מס׳ 24 לחוק ניירות ערך", "https://fs.knesset.gov.il/16/law/16_lsr_299769.pdf"⟩,

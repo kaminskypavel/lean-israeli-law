@@ -179,7 +179,7 @@ def law_286233_publications : List Publication := [
   ⟨"תשפ״ב, 962", "תיקון מס׳ 76 לחוק התקשורת (בזק ושידורים)", "https://fs.knesset.gov.il/24/law/24_lsr_644019.pdf"⟩,
   ⟨"תשפ״ה, 636", "תיקון מס׳ 14 לחוק הממשלה", "https://fs.knesset.gov.il/25/law/25_lsr_6803001.pdf"⟩,
   ⟨"תשפ״ו, 1032", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק שירות הביטחון הכללי, התשס״ב–2002 -/

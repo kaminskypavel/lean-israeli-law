@@ -47,7 +47,7 @@ def law_1715354_externalRefs : List (String × String × Nat) := [
   ("סעיף 3", "חוק התגמולים לנפגעי פעולות איבה", 883),
   ("סעיף 3", "חוק הנכים (תגמולים ושיקום)", 682),
   ("סעיף 3", "חוק משפחות חיילים שנספו במערכה (תגמולים ושיקום)", 1227),
-  ("סעיף 4", "פקודת הנזיקין\u200e\u200e\u200e\u200e", 6204)
+  ("סעיף 4", "פקודת הנזיקין", 1914)
 ]
 
 def law_1715354_provisions : List Provision := [
@@ -90,9 +90,7 @@ def law_1715354 : Law where
 
 theorem law_1715354_internal : internalFaults law_1715354 = [] := by decide +kernel
 
-theorem law_1715354_external : externalFaults keys law_1715354 = [
-    ("סעיף 4", "פקודת הנזיקין\u200e\u200e\u200e\u200e")
-  ] := by decide +kernel
+theorem law_1715354_external : externalFaults keys law_1715354 = [] := by decide +kernel
 
 end
 

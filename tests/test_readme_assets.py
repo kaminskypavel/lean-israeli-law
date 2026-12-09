@@ -17,7 +17,7 @@ class ReadmeAssetsTest(unittest.TestCase):
         c = readme_assets.THEMES["light"]
         pipe = readme_assets.pipeline(FIXTURE, c)
         bars = readme_assets.faults(FIXTURE, c)
-        for v in ("11", "2,222", "17,664", "198", "123"):  # 17,664 references, 198 broken
+        for v in ("11 laws", "2,222 provisions", "8,888 references", "198 broken refs", "123 unmatched terms"):
             self.assertIn(v, pipe)
         for v in ("44", "3,333", "66", "5,555", "61", "88", "7,777", "123", "999"):
             self.assertIn(v, bars)

@@ -163,8 +163,8 @@ def law_294920_publications : List Publication := [
   ⟨"ס״ח תשנ״ו, 176", "חוק הסכמים לנשיאת עוברים (אישור הסכם ומעמד היילוד)", "https://fs.knesset.gov.il/13/law/13_lsr_211736.pdf"⟩,
   ⟨"תשע״א, 84", "חוק להחלפת המונח פקיד סעד (תיקוני חקיקה)", "https://fs.knesset.gov.il/18/law/18_lsr_301220.pdf"⟩,
   ⟨"תשע״ח, 941", "תיקון מס׳ 2", "https://fs.knesset.gov.il/20/law/20_lsr_504281.pdf"⟩,
-  ⟨"בג״ץ 781/15", "פסק־דין חלקי", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/15/810/007/V58&amp;fileName\x0215007810_V58.pdf&amp;type\x024"⟩,
-  ⟨"בג״ץ 781/15", "פסק־דין משלים", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/15/810/007/V73&amp;fileName\x0215007810_V73.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 781/15", "פסק־דין חלקי", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/15/810/007/V58&fileName=15007810_V58.pdf&type=4"⟩,
+  ⟨"בג״ץ 781/15", "פסק־דין משלים", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/15/810/007/V73&fileName=15007810_V73.pdf&type=4"⟩,
   ⟨"תשפ״ג, 18", "חוק לעניין ועדות הכנסת (תיקוני חקיקה והוראת שעה)", "https://fs.knesset.gov.il/25/law/25_lsr_1783627.pdf"⟩
 ]
 

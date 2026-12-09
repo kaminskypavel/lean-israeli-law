@@ -870,7 +870,7 @@ def law_286241_publications : List Publication := [
   ⟨"576", "הוראת שעה (הצבת יוצאי צבא בשירות בתי הסוהר) (תיקון מס׳ 7)", "https://fs.knesset.gov.il/20/law/20_lsr_321787.pdf"⟩,
   ⟨"576", "תיקון מס׳ 7 והוראת שעה (שירות במשטרה ושירות מוכר) (תיקון מס׳ 15)", "https://fs.knesset.gov.il/20/law/20_lsr_321789.pdf"⟩,
   ⟨"תשע״ז, 232", "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2017 ו־2018)", "https://fs.knesset.gov.il/20/law/20_lsr_366872.pdf"⟩,
-  ⟨"בג״ץ 1877/14", "ביטול פרק ג׳1 לחוק", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/14/770/018/C29&amp;fileName\x0214018770_C29.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 1877/14", "ביטול פרק ג׳1 לחוק", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/14/770/018/C29&fileName=14018770_C29.pdf&type=4"⟩,
   ⟨"תשע״ט, 106", "תיקון מס׳ 7 והוראת שעה (שירות במשטרה ושירות מוכר) (תיקון מס׳ 16)", "https://fs.knesset.gov.il/20/law/20_lsr_528215.pdf"⟩,
   ⟨"107", "הוראת שעה (הצבת יוצאי צבא בשירות בתי הסוהר) (תיקון מס׳ 8)", "https://fs.knesset.gov.il/20/law/20_lsr_528216.pdf"⟩,
   ⟨"158", "תיקון מס׳ 23", "https://fs.knesset.gov.il/20/law/20_lsr_528255.pdf"⟩,
@@ -884,7 +884,7 @@ def law_286241_publications : List Publication := [
   ⟨"1491", "תיקון מס׳ 13 לחוק הגנת הפרטיות", "https://fs.knesset.gov.il/25/law/25_lsr_4810658.pdf"⟩,
   ⟨"תשפ״ו, 60", "תיקון מס׳ 7 והוראת שעה (שירות במשטרה ושירות מוכר) (תיקון מס׳ 19)", "https://fs.knesset.gov.il/25/law/25_lsr_10407174.pdf"⟩,
   ⟨"754", "תיקון מס׳ 28 – הוראת שעה", "https://fs.knesset.gov.il/25/law/25_lsr_14112750.pdf"⟩,
-  ⟨"בג״ץ 41953-07-26", "ביטול פרק ג׳1 לחוק", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/9/3/2026-7-41953-14-2&amp;fileName\x02b8ea408bb864495596d32a1ea7b9b90f&amp;type\x024"⟩,
+  ⟨"בג״ץ 41953-07-26", "ביטול פרק ג׳1 לחוק", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/9/3/2026-7-41953-14-2&fileName=b8ea408bb864495596d32a1ea7b9b90f&type=4"⟩,
   ⟨"814", "תיקון מס׳ 29", "https://fs.knesset.gov.il/25/law/25_lsr_14184765.pdf"⟩
 ]
 

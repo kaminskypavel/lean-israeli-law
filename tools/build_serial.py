@@ -22,7 +22,6 @@ import csv
 import os
 import random
 import re
-import resource
 import subprocess
 import sys
 import time
@@ -46,6 +45,8 @@ def closure(modules):
     """The modules and everything they import, each after its imports."""
     order, seen = [], set()
     for root in modules:
+        if root in seen:
+            continue
         stack = [(root, iter(imports(root)))]
         seen.add(root)
         while stack:
@@ -69,11 +70,10 @@ RUN = ("import resource, subprocess, sys\n"
 def build(modules, lake="lake"):
     """Build each module of the closure in turn; one row per module in LOG."""
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    new = not os.path.exists(LOG)
     unit = 1 if sys.platform == "darwin" else 1024  # ru_maxrss: bytes on macOS, KiB on Linux
     with open(LOG, "a", newline="") as f:
         w = csv.writer(f)
-        if new:
+        if f.tell() == 0:
             w.writerow(["module", "bytes", "seconds", "peak_mb", "ok", "built"])
         for mod in closure(modules):
             t = time.monotonic()

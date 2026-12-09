@@ -1065,7 +1065,7 @@ def law_284682_publications : List Publication := [
   ⟨"501", "תיקון מס׳ 78 לחוק סדר הדין הפלילי", "https://fs.knesset.gov.il/20/law/20_lsr_382381.pdf"⟩,
   ⟨"תשע״ח, 981", "חוק תיירות מרפא", "https://fs.knesset.gov.il/20/law/20_lsr_504286.pdf"⟩,
   ⟨"תשע״ט, 146", "תיקון מס׳ 33", "https://fs.knesset.gov.il/20/law/20_lsr_528247.pdf"⟩,
-  ⟨"בג״ץ 8699/19", "צו ביניים חלקי", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/19/990/086/A05&amp;fileName\x0219086990_A05.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 8699/19", "צו ביניים חלקי", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/19/990/086/A05&fileName=19086990_A05.pdf&type=4"⟩,
   ⟨"ס״ח תש״ף, 428", "תיקון מס׳ 34", "https://fs.knesset.gov.il/23/law/23_lsr_581668.pdf"⟩,
   ⟨"תשפ״א, 299", "תיקון מס׳ 5 לחוק סמכויות מיוחדות להתמודדות עם נגיף הקורונה החדש (הוראת שעה)", "https://fs.knesset.gov.il/23/law/23_lsr_596393.pdf"⟩,
   ⟨"314", "תיקון מס׳ 36 – הוראת שעה – נגיף הקורונה החדש", "https://fs.knesset.gov.il/23/law/23_lsr_597903.pdf"⟩,

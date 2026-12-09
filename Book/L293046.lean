@@ -588,7 +588,7 @@ def law_293046_publications : List Publication := [
   ⟨"תשס״ח, 391", "תיקון מס׳ 8", "https://fs.knesset.gov.il/17/law/17_lsr_300059.pdf"⟩,
   ⟨"תשס״ט, 115", "חוק להגנה על עדים", "https://fs.knesset.gov.il/17/law/17_lsr_300899.pdf"⟩,
   ⟨"תש״ע, 246", "תיקון מס׳ 102 לחוק העונשין", "https://fs.knesset.gov.il/18/law/18_lsr_300905.pdf"⟩,
-  ⟨"בג״ץ 2605/05", "בג״ץ 2605/05 המרכז האקדמי למשפט ולעסקים נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/05/050/026/n39&amp;fileName\x0205026050_n39.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 2605/05", "בג״ץ 2605/05 המרכז האקדמי למשפט ולעסקים נ׳ שר האוצר", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/05/050/026/n39&fileName=05026050_n39.pdf&type=4"⟩,
   ⟨"ס״ח תשע״א, 82", "חוק להחלפת המונח פקיד סעד (תיקוני חקיקה)", "https://fs.knesset.gov.il/18/law/18_lsr_301220.pdf"⟩,
   ⟨"933", "תיקון מס׳ 33 לחוק ההוצאה לפועל", "https://fs.knesset.gov.il/18/law/18_lsr_301265.pdf"⟩,
   ⟨"948", "חוק דין משמעתי במשטרת ישראל ובשירות בתי הסוהר (תיקוני חקיקה)", "https://fs.knesset.gov.il/18/law/18_lsr_301347.pdf"⟩,

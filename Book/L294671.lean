@@ -563,7 +563,7 @@ def law_294671_publications : List Publication := [
   ⟨"תשע״ז, 223, 312", "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2017 ו־2018)", "https://fs.knesset.gov.il/20/law/20_lsr_366872.pdf"⟩,
   ⟨"921", "תיקון מס׳ 116 לחוק התכנון והבנייה", "https://fs.knesset.gov.il/20/law/20_lsr_382860.pdf"⟩,
   ⟨"928", "תיקון מס׳ 7 לחוק השידור הציבורי הישראלי", "https://fs.knesset.gov.il/20/law/20_lsr_382861.pdf"⟩,
-  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path\x02HebrewVerdicts/16/420/100/o23&amp;fileName\x0216100420_o23.pdf&amp;type\x024"⟩,
+  ⟨"בג״ץ 10042/16", "החזרת פרק י״ב לועדות הכנסת", "https://supremedecisions.court.gov.il/Home/Download?path=HebrewVerdicts/16/420/100/o23&fileName=16100420_o23.pdf&type=4"⟩,
   ⟨"ס״ח תשע״ח, 193", "תיקון מס׳ 82 לחוק סדר הדין הפלילי", "https://fs.knesset.gov.il/20/law/20_lsr_491147.pdf"⟩,
   ⟨"438", "חוק לצמצום השימוש במזומן", "https://fs.knesset.gov.il/20/law/20_lsr_491932.pdf"⟩,
   ⟨"750", "תיקון מס׳ 25", "https://fs.knesset.gov.il/20/law/20_lsr_504043.pdf"⟩,

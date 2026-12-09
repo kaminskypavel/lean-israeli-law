@@ -23,7 +23,7 @@ import shutil
 import sys
 import unicodedata
 
-from wikitext import base, document, norm, parse, title_of, year_of
+from wikitext import base, document, lost_words, norm, parse, title_of, year_of
 
 CHUNK = 400            # list elements per Lean definition
 CROSS_WEIGHT = 2000    # cross references and borrowed definitions per Cross shard
@@ -35,51 +35,53 @@ KIND = {"preamble": ".preamble", "division": ".division", "clause": ".clause", "
 
 # ---------------------------------------------------------------- Lean output
 
+UNSAFE = re.compile(r'[^ !#-\[\]-~א-ת]+')  # runs of characters that may need escaping
+
+
+def _escape(ch):
+    if ch == '"' or ch == "\\":
+        return "\\" + ch
+    if ch == "\n":
+        return "\\n"
+    if ch == "\t":
+        return "\\t"
+    if unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn"):
+        return f"\\x{ord(ch):02x}" if ord(ch) < 0x100 else f"\\u{ord(ch):04x}"
+    return ch
+
+
 def lit(s):
     """A Lean string literal. Control and invisible format characters (such as
     bidi marks) are escaped, so the files show no hidden characters."""
-    out = ['"']
-    for ch in s:
-        if ch == '"' or ch == "\\":
-            out.append("\\" + ch)
-        elif ch == "\n":
-            out.append("\\n")
-        elif ch == "\t":
-            out.append("\\t")
-        elif unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn"):
-            out.append(f"\\x{ord(ch):02x}" if ord(ch) < 0x100 else f"\\u{ord(ch):04x}")
-        else:
-            out.append(ch)
-    out.append('"')
-    return "".join(out)
+    return '"' + UNSAFE.sub(lambda m: "".join(map(_escape, m.group())), s) + '"'
+
+
+def _defs(name, typ, items, render, size):
+    """Definitions of at most `size` elements, one element per line:
+    (definition text, definition names)."""
+    chunks = [items[k:k + size] for k in range(0, len(items), size)]
+    names = [f"{name}_{n}" if len(chunks) > 1 else name for n in range(len(chunks))]
+    text = "".join(f"def {n} : {typ} := [\n" + ",\n".join("  " + render(x) for x in c) + "\n]\n\n"
+                   for n, c in zip(names, chunks))
+    return text, names
 
 
 def chunked_defs(name, typ, items, render):
-    """Definitions of at most CHUNK elements, one element per line.
-    Returns (definition text, expression)."""
+    """A list in definitions of at most CHUNK elements: (definition text, expression)."""
     if not items:
         return "", "[]"
-    defs, names = [], []
-    for k in range(0, len(items), CHUNK):
-        n = f"{name}_{k // CHUNK}" if len(items) > CHUNK else name
-        names.append(n)
-        body = ",\n".join("  " + render(x) for x in items[k:k + CHUNK])
-        defs.append(f"def {n} : {typ} := [\n{body}\n]\n\n")
-    return "".join(defs), " ++ ".join(names)
+    text, names = _defs(name, typ, items, render, CHUNK)
+    return text, " ++ ".join(names)
 
 
 def table(name, items):
     """A Lean `Table` of strings in buckets of about the square root of its length:
     (bucket definitions, expression)."""
     width = max(1, math.isqrt(len(items) - 1) + 1) if items else 1
-    buckets = [items[k:k + width] for k in range(0, len(items), width)]
-    many = len(buckets) > 1
-    defs = "".join(f"def {name}{f'_{n}' if many else ''} : List String := [\n" +
-                   ",\n".join("  " + lit(x) for x in b) + "\n]\n\n" for n, b in enumerate(buckets))
-    names = [f"{name}_{n}" if many else name for n in range(len(buckets))]
+    text, names = _defs(name, "List String", items, lit, width)
     expr = f"⟨{width}, [" + ", ".join(names) + "]⟩" if len(names) <= 8 else \
         f"⟨{width}, [\n" + ",\n".join("    " + n for n in names) + "\n  ]⟩"
-    return defs, expr
+    return text, expr
 
 
 def tup(*xs):
@@ -120,7 +122,19 @@ def ident(pageid):
     return f"law_{pageid}"
 
 
-def law_module(o, keys_import="import Book.Index"):
+def doc(s):
+    """Text for a doc comment: comment delimiters broken apart, so a page title
+    cannot end the comment or open a nested one."""
+    while "/-" in s or "-/" in s:
+        s = s.replace("/-", "/ -").replace("-/", "- /")
+    return s
+
+
+def triple(x):
+    return f"⟨{lit(x[0])}, {lit(x[1])}, {lit(x[2])}⟩"
+
+
+def law_module(o):
     """The Lean module for one law."""
     l, i = o["law"], ident(o["law"]["pageid"])
     source = (f"-- Source: https://he.wikisource.org/?curid={l['pageid']} "
@@ -135,17 +149,15 @@ def law_module(o, keys_import="import Book.Index"):
         ("internalRefs", "List (String × String × Nat)", o["int_refs"], lambda r: tup(*r)),
         ("externalRefs", "List (String × String × Nat)", o["ext_refs"], lambda r: tup(*r)),
         ("provisions", "List Provision", o["doc"]["provisions"], provision),
-        ("definitions", "List Definition", o["doc"]["definitions"],
-         lambda d: f"⟨{lit(d[0])}, {lit(d[1])}, {lit(d[2])}⟩"),
-        ("publications", "List Publication", o["doc"]["publications"],
-         lambda p: f"⟨{lit(p[0])}, {lit(p[1])}, {lit(p[2])}⟩"),
+        ("definitions", "List Definition", o["doc"]["definitions"], triple),
+        ("publications", "List Publication", o["doc"]["publications"], triple),
     ]:
         d, e = chunked_defs(f"{i}_{suffix}", typ, items, render)
         body.append(d)
         fields.append(f"  {suffix} := {e}")
     year = f"some {o['year']}" if o["year"] is not None else "none"
     body.append(
-        f"/-- {o['title']} -/\n"
+        f"/-- {doc(o['title'])} -/\n"
         f"def {i} : Law where\n"
         f"  key := {lit(l['title'])}\n"
         f"  title := {lit(o['title'])}\n"
@@ -153,7 +165,7 @@ def law_module(o, keys_import="import Book.Index"):
         f"  revision := {l['revid']}\n" + "\n".join(fields) + "\n\n"
         f"theorem {i}_internal : internalFaults {i} = {faults_list(o['int_faults'])} := by decide +kernel\n\n"
         f"theorem {i}_external : externalFaults keys {i} = {faults_list(o['ext_faults'])} := by decide +kernel\n")
-    return HEADER.format(source=source, imports=keys_import) + "".join(body) + "\n" + FOOTER
+    return HEADER.format(source=source, imports="import Book.Index") + "".join(body) + "\n" + FOOTER
 
 
 def index_module(keys):
@@ -194,7 +206,7 @@ def cross_shards(laws, out):
                 d, e = chunked_defs(f"{i}_{suffix}", typ, refs,
                                     lambda r: f"({lit(r[0])}, {ident(out[r[1]]['law']['pageid'])}, {lit(r[2])}, {r[3]})")
                 body.append(d)
-                body.append(f"/-- {o['title']} -/\ntheorem {i}_{suffix}_faults : {check} ({e}) = "
+                body.append(f"/-- {doc(o['title'])} -/\ntheorem {i}_{suffix}_faults : {check} ({e}) = "
                             f"{faults_list(faults)} := by decide +kernel\n\n")
         imports = "".join(f"import Book.L{p}\n" for p in targets)
         source = "-- References from one law to another, checked against the cited law's own value."
@@ -239,7 +251,6 @@ def index_pages(rows):
 # ---------------------------------------------------------------- data pass
 
 def analyze(laws, all_titles):
-    """One pass over the corpus: every law's value data, its faults, and the CSV rows."""
     keys = sorted(l["title"] for l in laws)
     key_pos = {k: i for i, k in enumerate(keys)}
     resolve = {l["title"]: (l["title"], "") for l in laws}
@@ -314,7 +325,7 @@ def analyze(laws, all_titles):
         borrows, borrow_faults = [], []
         for site, key, term, law, anchor in o["doc"]["borrows"]:
             hit = resolve.get(norm(law))
-            if hit is None:  # already an external fault
+            if hit is None:
                 stats["borrowed_law_missing"] += 1
                 continue
             target = out[hit[0]]
@@ -376,10 +387,21 @@ def write_results(rows, stats):
         f.write("\n")
 
 
+def check_coverage(out):
+    """Stop, naming each law, if rendering lost a word the Wikisource page shows."""
+    lost = [(o["law"]["title"], dict(words)) for o in out.values()
+            if (words := lost_words(o["law"]["wikitext"], o["title"], o["doc"]))]
+    if lost:
+        sys.exit("words lost in rendering:\n" + "\n".join(f"  {t}: {w}" for t, w in lost))
+
+
 def main():
-    laws = [json.loads(l) for l in open("data/raw/laws.jsonl")]
-    all_titles = set(open("data/raw/titles.txt").read().split("\n"))
+    with open("data/raw/laws.jsonl") as f:
+        laws = [json.loads(l) for l in f]
+    with open("data/raw/titles.txt") as f:
+        all_titles = set(f.read().split("\n"))
     keys, out, rows, stats = analyze(laws, all_titles)
+    check_coverage(out)
     write_book(laws, keys, out)
     write_results(rows, stats)
     print(json.dumps(stats, ensure_ascii=False))

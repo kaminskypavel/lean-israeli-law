@@ -999,7 +999,7 @@ def law_284623_publications : List Publication := [
   ⟨"799", "תיקון מס׳ 35 לחוק הנכים (תגמולים ושיקום)", "https://fs.knesset.gov.il/25/law/25_lsr_14184812.pdf"⟩,
   ⟨"985", "תיקון מס׳ 27 והוראת שעה לחוק שמירת הניקיון", "https://fs.knesset.gov.il/25/law/25_lsr_14270421.pdf"⟩,
   ⟨"1029", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשס״ב, 146", "שינוי התוספות לחוק", "https://olaw.org.il/takanot/takanot-6136.pdf"⟩,
   ⟨"תשס״ח, 171", "שינוי התוספת הראשונה לחוק", "https://olaw.org.il/takanot/takanot-6626.pdf"⟩,
   ⟨"תשע״א, 125", "שינוי התוספת הראשונה לחוק", "https://olaw.org.il/takanot/takanot-6938.pdf"⟩,

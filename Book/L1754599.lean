@@ -20,8 +20,8 @@ def law_1754599_provisions : List Provision := [
 
 def law_1754599_publications : List Publication := [
   ⟨"ס״ח תשפ״ו, 992", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 49765-07-26", "צו ארעי", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/7/19/2026-7-49765-3-1&amp;fileName\x02ea8c03e142864c64bff62589d70b7f0a&amp;type\x024"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩
+  ⟨"בג״ץ 49765-07-26", "צו ארעי", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/7/19/2026-7-49765-3-1&fileName=ea8c03e142864c64bff62589d70b7f0a&type=4"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩
 ]
 
 /-- חוק התקשורת (שידורים), התשפ״ו–2026 -/

@@ -1910,7 +1910,7 @@ def law_285360_publications : List Publication := [
   ⟨"1002", "חוק הרשות לחקירה בטיחותית בתעופה", "https://fs.knesset.gov.il/25/law/25_lsr_4642867.pdf"⟩,
   ⟨"תשפ״ה, 80", "תיקון מס׳ 6", "https://fs.knesset.gov.il/25/law/25_lsr_5208711.pdf"⟩,
   ⟨"תשפ״ו, 1030", "חוק התקשורת (שידורים)", "https://fs.knesset.gov.il/25/law/25_lsr_14308264.pdf"⟩,
-  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path\x02NetVerdicts/2026/10/29/2025-10-47996-38-1&amp;fileName\x02fc980416287447ac9b5c2d344cf288f5&amp;type\x024"⟩,
+  ⟨"בג״ץ 47996-10-25", "צו ביניים", "https://supremedecisions.court.gov.il/Home/Download?path=NetVerdicts/2026/10/29/2025-10-47996-38-1&fileName=fc980416287447ac9b5c2d344cf288f5&type=4"⟩,
   ⟨"ק״ת תשע״ג, 1214", "דחיית תחילתו של סעיף 87(א) עד (ג) לחוק", "https://olaw.org.il/takanot/takanot-7251.pdf"⟩,
   ⟨"תשע״ד, 188", "דחיית תחילתו של סעיף 87(א) עד (ג) לחוק [תשע״ג] (תיקון)", "https://olaw.org.il/takanot/takanot-7301.pdf"⟩,
   ⟨"1148", "דחיית תחילתו של סעיף 87(א) עד (ג) לחוק [תשע״ג] (תיקון מס׳ 2)", "https://olaw.org.il/takanot/takanot-7379.pdf"⟩,
