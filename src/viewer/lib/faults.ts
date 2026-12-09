@@ -1,7 +1,6 @@
 export type FaultKind = "internal" | "external" | "cross" | "borrowed";
-export type FaultLike = { kind: string; ordinal: number | null; targetLaw: string; targetAnchor: string; shown: string };
+export type FaultLike = { kind: FaultKind; ordinal: number | null; targetLaw: string; targetAnchor: string; shown: string };
 
-/** Order and names of the four kinds, as the page groups them. */
 export const KINDS: { kind: FaultKind; name: string }[] = [
   { kind: "external", name: "הפניה לדף שאינו בספר החוקים הפתוח" },
   { kind: "internal", name: "הפניה לסעיף שאינו בחוק עצמו" },
@@ -9,10 +8,6 @@ export const KINDS: { kind: FaultKind; name: string }[] = [
   { kind: "borrowed", name: "הגדרה שאולה שלא נמצאה" },
 ];
 
-/**
- * What a fault says, in the words the site uses for every fault: the Wikisource text
- * points somewhere that is not there. It never says the law itself is wrong.
- */
 export function faultNote(f: FaultLike): string {
   switch (f.kind) {
     case "internal":
@@ -23,16 +18,21 @@ export function faultNote(f: FaultLike): string {
       return `הטקסט בוויקיטקסט מפנה אל "${f.shown || f.targetAnchor}" ב${f.targetLaw}, ואין עוגן כזה שם.`;
     case "borrowed":
       return `ההגדרה של "${f.shown}" שאולה מ${f.targetLaw}, אך המונח לא נמצא בין ההגדרות שם. לא תמיד זו שגיאה: לעתים ההגדרה מנוסחת אחרת.`;
-    default:
-      return "";
   }
 }
 
 /** A borrowed definition that is not found is a fault, but not a broken reference: the law it names exists. */
-export const isBroken = (kind: string) => kind !== "borrowed";
+export const isBroken = (kind: FaultKind) => kind !== "borrowed";
+
+type FaultCounts = { faultsInternal: number; faultsExternal: number; faultsCross: number; faultsBorrowed: number };
+
+export function faultTotals(l: FaultCounts): { broken: number; borrowed: number; total: number } {
+  const broken = l.faultsInternal + l.faultsExternal + l.faultsCross;
+  return { broken, borrowed: l.faultsBorrowed, total: broken + l.faultsBorrowed };
+}
 
 /** The opening of one note listing several faults of a kind at the same provision. */
-export function faultLead(kind: string): string {
+export function faultLead(kind: FaultKind): string {
   switch (kind) {
     case "internal":
       return "הטקסט בוויקיטקסט מפנה לעוגנים האלה, ואין כאלה בחוק זה:";
@@ -42,12 +42,9 @@ export function faultLead(kind: string): string {
       return "הטקסט בוויקיטקסט מפנה לעוגנים האלה בחוקים אחרים, ואין כאלה שם:";
     case "borrowed":
       return "ההגדרות של המונחים האלה שאולות מחוקים אחרים, אך המונח לא נמצא בין ההגדרות שם (לא תמיד זו שגיאה: לעתים ההגדרה מנוסחת אחרת):";
-    default:
-      return "";
   }
 }
 
-/** One entry of such a list. */
 export function faultItem(f: FaultLike): string {
   switch (f.kind) {
     case "internal":
@@ -58,14 +55,12 @@ export function faultItem(f: FaultLike): string {
       return `"${f.shown || f.targetAnchor}" ב${f.targetLaw}`;
     case "borrowed":
       return `"${f.shown}" מ${f.targetLaw}`;
-    default:
-      return "";
   }
 }
 
 /** Where to mark faults in a provision's text: each shown phrase that occurs once, without overlaps. */
-export function markSpans(text: string, faults: FaultLike[]): { at: number; end: number; kind: string }[] {
-  const spans: { at: number; end: number; kind: string }[] = [];
+export function markSpans(text: string, faults: FaultLike[]): { at: number; end: number; kind: FaultKind }[] {
+  const spans: { at: number; end: number; kind: FaultKind }[] = [];
   for (const f of faults) {
     const at = f.shown ? text.indexOf(f.shown) : -1;
     if (at < 0 || text.indexOf(f.shown, at + 1) >= 0) continue;
@@ -76,7 +71,6 @@ export function markSpans(text: string, faults: FaultLike[]): { at: number; end:
   return spans.sort((a, b) => a.at - b.at);
 }
 
-/** Faults by where the page shows them: at a provision, or in the law-level block. */
 export function placeFaults<T extends FaultLike>(faults: T[]): { at: Map<number, T[]>; lawLevel: T[] } {
   const at = new Map<number, T[]>();
   const lawLevel: T[] = [];

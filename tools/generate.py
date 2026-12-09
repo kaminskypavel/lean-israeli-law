@@ -30,7 +30,7 @@ from wikitext import base, document, lost_words, norm, parse, title_of, year_of
 
 BOOK = "src/Book"  # the generated Lean library (lakefile srcDir is src)
 RESULTS = "data/results"
-EXPLORER_DB = "data/raw/explorer.db"  # the web viewer's database, never committed
+EXPLORER_DB = "data/raw/explorer.db"
 
 CHUNK = 400            # list elements per Lean definition
 CROSS_WEIGHT = 2000    # cross references and borrowed definitions per Cross shard

@@ -2,12 +2,12 @@
 // line left to right in logical order, and misorders Latin or Arabic mixed into Hebrew.
 // So card text keeps Hebrew, digits and punctuation only, is wrapped here, and each line
 // is put into display order before it reaches the renderer.
-const FOREIGN = /[A-Za-zÀ-ɏ؀-ۿ]+/g;
-const BIDI = /[‎‏‪-‮⁦-⁩]/g;
+import { BIDI } from "./search";
+
+const FOREIGN = /[A-Za-z\u00c0-\u024f\u0600-\u06ff]+/g;
 const NUMBER = /[0-9]+(?:[.,:/][0-9]+)*%?/g;
 const MIRROR: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«" };
 
-/** The title as the card shows it: no foreign script or direction marks, spaces tidied. */
 export function cardTitle(title: string): string {
   return title
     .replace(BIDI, "")
@@ -18,7 +18,6 @@ export function cardTitle(title: string): string {
     .trim();
 }
 
-/** Logical lines of at most `perLine` characters, broken at spaces; a cut last line ends with "…". */
 export function wrap(text: string, perLine: number, maxLines: number): string[] {
   const lines: string[] = [];
   let line = "";
@@ -38,15 +37,17 @@ export function wrap(text: string, perLine: number, maxLines: number): string[] 
   return kept;
 }
 
+const flip = (run: string) => [...run].reverse().map((c) => MIRROR[c] ?? c).join("");
+
 /** One right-to-left line in display (left to right) order: runs reversed, numbers kept, brackets mirrored. */
 export function visual(line: string): string {
   const runs: string[] = [];
   let at = 0;
   for (const m of line.matchAll(NUMBER)) {
-    if (m.index > at) runs.push([...line.slice(at, m.index)].reverse().map((c) => MIRROR[c] ?? c).join(""));
+    if (m.index > at) runs.push(flip(line.slice(at, m.index)));
     runs.push(m[0]);
     at = m.index + m[0].length;
   }
-  if (at < line.length) runs.push([...line.slice(at)].reverse().map((c) => MIRROR[c] ?? c).join(""));
+  if (at < line.length) runs.push(flip(line.slice(at)));
   return runs.reverse().join("");
 }

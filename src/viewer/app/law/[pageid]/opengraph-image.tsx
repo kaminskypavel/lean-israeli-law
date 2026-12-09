@@ -1,4 +1,5 @@
 import { CARD_SIZE, card } from "@/lib/card";
+import { faultTotals } from "@/lib/faults";
 import { getLawRow } from "./load";
 
 export const size = CARD_SIZE;
@@ -12,7 +13,7 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ pageid: string }> }) {
   const law = await getLawRow((await params).pageid);
   if (!law) return new Response("לא נמצא", { status: 404 });
-  const faults = law.faultsInternal + law.faultsExternal + law.faultsCross + law.faultsBorrowed;
+  const faults = faultTotals(law).total;
   return card("ספר החוקים הפתוח", law.displayTitle, [
     { value: law.cites, label: "חוקים שהוא מפנה אליהם" },
     { value: law.citedBy, label: "חוקים מפנים אליו" },

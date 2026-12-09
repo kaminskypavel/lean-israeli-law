@@ -1,9 +1,8 @@
 export type TitleEntry = [pageid: number, title: string, year: number | null];
 
 const NIQQUD = /[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g;
-const BIDI = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+export const BIDI = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 
-/** A title or query as search compares them: no niqqud or direction marks, one kind of quote. */
 export function normalize(s: string): string {
   return s
     .replace(NIQQUD, "")
@@ -16,13 +15,16 @@ export function normalize(s: string): string {
     .toLowerCase();
 }
 
-/** Titles containing the query: title starts first, then word starts, then the rest, shorter first. */
+const keys = new WeakMap<TitleEntry[], string[]>();
+
 export function search(index: TitleEntry[], query: string, limit = 10): TitleEntry[] {
   const q = normalize(query);
   if (!q) return [];
+  let titles = keys.get(index);
+  if (!titles) keys.set(index, (titles = index.map((e) => normalize(e[1]))));
   const hits: [rank: number, entry: TitleEntry][] = [];
-  for (const entry of index) {
-    const t = normalize(entry[1]);
+  for (const [i, entry] of index.entries()) {
+    const t = titles[i]!;
     const at = t.indexOf(q);
     if (at < 0) continue;
     hits.push([at === 0 ? 0 : t[at - 1] === " " ? 1 : 2, entry]);

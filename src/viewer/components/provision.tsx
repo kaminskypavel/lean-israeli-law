@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 
 import type { Fault, Provision as Row } from "@/db/queries";
 import { markSpans } from "@/lib/faults";
-import { FaultNotes } from "./fault-note";
+import { FaultNotes, type Placed } from "./fault-note";
 
-/** The text with every fault phrase that occurs once marked. */
 function marked(text: string, faults: Fault[]): ReactNode {
   const spans = markSpans(text, faults);
   if (spans.length === 0) return text;
@@ -23,9 +22,9 @@ function marked(text: string, faults: Fault[]): ReactNode {
   return out;
 }
 
-export function Provision({ row, faults }: { row: Row; faults: { fault: Fault; id: string }[] }) {
+export function Provision({ row, faults }: { row: Row; faults: Placed[] }) {
   const flagged = faults.length > 0;
-  const text = flagged ? marked(row.text, faults.map((f) => f.fault)) : row.text;
+  const text = marked(row.text, faults.map((f) => f.fault));
   if (row.kind === "division") {
     return (
       <li className="provision division" id={`p-${row.ordinal}`}>

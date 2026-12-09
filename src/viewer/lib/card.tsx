@@ -10,12 +10,13 @@ const font = readFile(join(process.cwd(), "assets/fonts/Alef-Bold.ttf"));
 const INK = "#1c2427";
 const MUTED = "#4a585b";
 const ACCENT = "#b3261e";
+const PAPER = "#f3f5f0";
+const TEAL = "#1f4f52";
 
 export type CardStat = { value: number; label: string; accent?: boolean };
 
 /**
- * A preview card. The renderer has no right-to-left support, so every line is wrapped
- * here, put into display order, right-aligned by hand, and rows run with row-reverse.
+ * A preview card, right-aligned by hand with rows in row-reverse (see card-text.ts).
  * Alef Bold averages about 0.52 em per Hebrew letter; the line budgets leave a margin.
  */
 export async function card(kicker: string, title: string, stats: CardStat[]) {
@@ -33,10 +34,10 @@ export async function card(kicker: string, title: string, stats: CardStat[]) {
         flexDirection: "column",
         alignItems: "flex-end",
         justifyContent: "space-between",
-        background: "#f3f5f0",
+        background: PAPER,
         color: INK,
         fontFamily: "Alef",
-        borderTop: "14px solid #1f4f52",
+        borderTop: `14px solid ${TEAL}`,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>

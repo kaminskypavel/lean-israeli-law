@@ -5,9 +5,10 @@ import { FaultNotes } from "@/components/fault-note";
 import { LawLinks } from "@/components/law-links";
 import { Provision } from "@/components/provision";
 import type { Fault } from "@/db/queries";
-import { isBroken, KINDS, placeFaults } from "@/lib/faults";
+import { faultTotals, KINDS, placeFaults } from "@/lib/faults";
+import { num as n } from "@/lib/format";
 import { leanFile, wikisourcePage, wikisourceRevision } from "@/lib/links";
-import { getLaw, getLawRow } from "./load";
+import { getLaw } from "./load";
 
 // Rendered on the first request, then cached until the next deploy.
 export const revalidate = false;
@@ -18,18 +19,16 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ pageid: string }> };
 
-const n = (x: number) => x.toLocaleString("he-IL");
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const law = await getLawRow((await params).pageid);
+  const law = (await getLaw((await params).pageid))?.law;
   if (!law) return {};
-  const broken = law.faultsInternal + law.faultsExternal + law.faultsCross;
+  const { broken, borrowed } = faultTotals(law);
   const description = [
     `${n(law.provisions)} סעיפים`,
     `מפנה ל־${n(law.cites)} חוקים`,
     `${n(law.citedBy)} חוקים מפנים אליו`,
     ...(broken > 0 ? [`${n(broken)} הפניות שבורות בטקסט שבוויקיטקסט`] : []),
-    ...(law.faultsBorrowed > 0 ? [`${n(law.faultsBorrowed)} הגדרות שאולות שלא נמצאו`] : []),
+    ...(borrowed > 0 ? [`${n(borrowed)} הגדרות שאולות שלא נמצאו`] : []),
   ].join(" · ");
   return {
     title: law.displayTitle,
@@ -49,8 +48,7 @@ export default async function LawPage({ params }: Props) {
   const withId = (fs: Fault[] = []) => fs.map((fault) => ({ fault, id: ids.get(fault)! }));
   const numberOf = new Map(provisions.map((p) => [p.ordinal, p.number || p.anchor]));
   const where = (f: Fault) => (f.ordinal === null ? "ברמת החוק" : `סעיף ${numberOf.get(f.ordinal)}`);
-  const broken = faults.filter((f) => isBroken(f.kind)).length;
-  const borrowed = faults.length - broken;
+  const { broken, borrowed } = faultTotals(law);
   const groups = KINDS.map((k) => ({ ...k, faults: faults.filter((f) => f.kind === k.kind) })).filter(
     (g) => g.faults.length > 0,
   );

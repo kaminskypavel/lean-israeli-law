@@ -19,9 +19,10 @@ import subprocess
 import sys
 
 import export_db
+from generate import BOOK, RESULTS
+from generate import EXPLORER_DB as DB
 
-DB = "data/raw/explorer.db"
-SUMMARY = "data/results/summary.json"
+SUMMARY = f"{RESULTS}/summary.json"
 
 
 def check_ready(meta, summary, digest, tree_clean, ci_green, journal_bytes):
@@ -53,13 +54,16 @@ def gather():
                               "--status", "success", "--json", "databaseId"))
     except subprocess.CalledProcessError:  # not pushed yet, or the workflow is unknown to GitHub
         runs = []
-    journal = DB + "-wal"
+    try:
+        journal_bytes = os.path.getsize(DB + "-wal")
+    except FileNotFoundError:
+        journal_bytes = 0
     with open(SUMMARY) as f:
         summary = json.load(f)
     return head, dict(meta=export_db.read_meta(DB), summary=summary,
-                      digest=export_db.output_digest(["src/Book", "data/results"]),
+                      digest=export_db.output_digest([BOOK, RESULTS]),
                       tree_clean=run("git", "status", "--porcelain") == "", ci_green=bool(runs),
-                      journal_bytes=os.path.getsize(journal) if os.path.exists(journal) else 0)
+                      journal_bytes=journal_bytes)
 
 
 def main():

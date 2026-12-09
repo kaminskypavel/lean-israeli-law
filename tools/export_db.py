@@ -5,9 +5,11 @@ CSV rows. The file is ready for `turso db create --from-file`: WAL journal,
 4 KB pages, no auto-vacuum, and no journal file beside it.
 """
 import collections
+import contextlib
 import hashlib
 import json
 import os
+import pathlib
 import sqlite3
 
 TOP = 40  # most-cited laws kept for the home page map
@@ -58,7 +60,7 @@ def output_digest(roots):
 
 
 def read_meta(path):
-    with sqlite3.connect(path) as db:
+    with contextlib.closing(sqlite3.connect(path)) as db:
         return {k: json.loads(v) for k, v in db.execute("SELECT key, value FROM meta")}
 
 
@@ -109,8 +111,7 @@ def write_export(out, rows, stats, path, digest):
 
     tmp = path + ".tmp"
     for p in (tmp, tmp + "-wal", tmp + "-shm", tmp + "-journal"):
-        if os.path.exists(p):
-            os.remove(p)
+        pathlib.Path(p).unlink(missing_ok=True)
     db = sqlite3.connect(tmp)
     db.execute("PRAGMA page_size = 4096")  # before the first table
     db.execute("PRAGMA auto_vacuum = 0")
@@ -139,9 +140,8 @@ def write_export(out, rows, stats, path, digest):
                        [(k, json.dumps(v, ensure_ascii=False)) for k, v in
                         sorted({**stats, "digest": digest}.items())])
         db.executescript(INDEXES)
-    db.execute("PRAGMA journal_mode = WAL")  # the mode Turso imports; a clean close leaves no journal
+    db.execute("PRAGMA journal_mode = WAL")
     db.close()
     for p in (path + "-wal", path + "-shm"):
-        if os.path.exists(p):
-            os.remove(p)
+        pathlib.Path(p).unlink(missing_ok=True)
     os.replace(tmp, path)

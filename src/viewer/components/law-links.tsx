@@ -1,13 +1,13 @@
 import Link from "next/link";
 
 import type { LinkedLaw } from "@/db/queries";
+import { num } from "@/lib/format";
 
-/** A list of linked laws with their reference counts, or a sentence when there are none. */
 export function LawLinks({ id, title, laws, empty }: { id: string; title: string; laws: LinkedLaw[]; empty: string }) {
   return (
     <section id={id} className="law-links">
       <h2>
-        {title} <span className="count">{laws.length.toLocaleString("he-IL")}</span>
+        {title} <span className="count">{num(laws.length)}</span>
       </h2>
       {laws.length === 0 ? (
         <p className="empty">{empty}</p>
@@ -18,7 +18,7 @@ export function LawLinks({ id, title, laws, empty }: { id: string; title: string
               <Link href={`/law/${l.pageid}`} prefetch={false}>
                 {l.displayTitle}
               </Link>{" "}
-              <span className="refs">{l.refs === 1 ? "הפניה אחת" : `${l.refs.toLocaleString("he-IL")} הפניות`}</span>
+              <span className="refs">{l.refs === 1 ? "הפניה אחת" : `${num(l.refs)} הפניות`}</span>
             </li>
           ))}
         </ul>

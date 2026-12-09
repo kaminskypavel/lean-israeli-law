@@ -1,11 +1,13 @@
 import Link from "next/link";
 
-import { CitationMap, shortTitle } from "@/components/citation-map";
+import { CitationMap } from "@/components/citation-map";
 import { FACTS } from "@/content/facts";
-import { getLaws, getMostCiting, getMostPublished, getStats, getTopCited, type LawRow } from "@/db/queries";
+import { getLaws, getMostCiting, getMostPublished, getStats, getTopCited } from "@/db/queries";
+import { faultTotals } from "@/lib/faults";
+import { num as n } from "@/lib/format";
 
-const n = (x: number) => x.toLocaleString("he-IL");
-const faultsOf = (l: LawRow) => l.faultsInternal + l.faultsExternal + l.faultsCross + l.faultsBorrowed;
+/** The short name of a law: its title up to the year or the first bracket. */
+const shortTitle = (title: string) => title.split(/,| \[| \(/)[0]!.trim();
 
 export default async function Home() {
   const [stats, top, citing, published, picked] = await Promise.all([
@@ -26,12 +28,12 @@ export default async function Home() {
   const mostCited = top[0]!;
 
   const facts = [
-    { law: mostCited, value: mostCited.citedBy, unit: "חוקים מפנים אליו", note: "החוק שהכי הרבה חוקים מפנים אליו." },
-    { law: citing, value: citing.cites, unit: "חוקים שהוא מפנה אליהם", note: "החוק שמפנה להכי הרבה חוקים אחרים." },
-    { law: published.law, value: published.publications, unit: "פרסומים ברשומות", note: "החוק עם הכי הרבה פרסומים ברשומות: החוק עצמו וכל תיקון שלו." },
+    { law: mostCited, value: mostCited.citedBy, unit: "חוקים מפנים אליו", note: "החוק שהכי הרבה חוקים מפנים אליו.", fault: false },
+    { law: citing, value: citing.cites, unit: "חוקים שהוא מפנה אליהם", note: "החוק שמפנה להכי הרבה חוקים אחרים.", fault: false },
+    { law: published.law, value: published.publications, unit: "פרסומים ברשומות", note: "החוק עם הכי הרבה פרסומים ברשומות: החוק עצמו וכל תיקון שלו.", fault: false },
     ...FACTS.map((f) => {
       const law = pickedById.get(f.pageid)!;
-      return { law, value: faultsOf(law), unit: "תקלות בטקסט", note: f.note, fault: true };
+      return { law, value: faultTotals(law).total, unit: "תקלות בטקסט", note: f.note, fault: true };
     }),
   ];
 
@@ -89,7 +91,7 @@ export default async function Home() {
         <h2 id="facts-h">מן הספר</h2>
         <ul>
           {facts.map((f) => (
-            <li key={`${f.law.pageid}-${f.unit}`} className={"fault" in f ? "fault-fact" : undefined}>
+            <li key={`${f.law.pageid}-${f.unit}`} className={f.fault ? "fault-fact" : undefined}>
               <span className="fact-figure">
                 {n(f.value)} <span>{f.unit}</span>
               </span>

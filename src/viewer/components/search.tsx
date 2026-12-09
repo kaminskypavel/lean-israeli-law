@@ -2,38 +2,39 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 
 import { search, type TitleEntry } from "@/lib/search";
 
-/** Title search over the static index, loaded on first focus; no database reads. */
-export function Search({ big = false }: { big?: boolean }) {
-  const [index, setIndex] = useState<TitleEntry[] | null>(null);
-  const [failed, setFailed] = useState(false);
+function statusNote(titles: TitleEntry[] | "loading" | "failed" | null, hits: number, query: string): string | null {
+  if (titles === "failed") return "רשימת החוקים לא נטענה. נסו שוב בעוד רגע.";
+  if (!Array.isArray(titles)) return "טוען את רשימת החוקים…";
+  return hits === 0 ? `אין חוק ששמו מכיל את "${query.trim()}".` : null;
+}
+
+export function Search() {
+  const [titles, setTitles] = useState<TitleEntry[] | "loading" | "failed" | null>(null);
   const [query, setQuery] = useState("");
-  const loading = useRef(false);
   const router = useRouter();
   const id = useId();
 
   function load() {
-    if (index || loading.current) return;
-    loading.current = true;
+    if (titles === "loading" || Array.isArray(titles)) return;
+    setTitles("loading");
     fetch("/titles.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: TitleEntry[]) => setIndex(data))
-      .catch(() => {
-        loading.current = false;
-        setFailed(true);
-      });
+      .then((data: TitleEntry[]) => setTitles(data))
+      .catch(() => setTitles("failed"));
   }
 
-  const hits = index ? search(index, query, 8) : [];
+  const hits = Array.isArray(titles) ? search(titles, query, 8) : [];
   const open = query.trim().length > 0;
+  const note = statusNote(titles, hits.length, query);
 
   return (
     <form
       role="search"
-      className={big ? "search big" : "search"}
+      className="search"
       onSubmit={(e) => {
         e.preventDefault();
         if (hits[0]) router.push(`/law/${hits[0][0]}`);
@@ -56,12 +57,8 @@ export function Search({ big = false }: { big?: boolean }) {
       />
       {open && (
         <div className="results" aria-live="polite">
-          {failed ? (
-            <p className="results-note">רשימת החוקים לא נטענה. נסו שוב בעוד רגע.</p>
-          ) : !index ? (
-            <p className="results-note">טוען את רשימת החוקים…</p>
-          ) : hits.length === 0 ? (
-            <p className="results-note">אין חוק ששמו מכיל את &quot;{query.trim()}&quot;.</p>
+          {note ? (
+            <p className="results-note">{note}</p>
           ) : (
             <ul>
               {hits.map(([pageid, title]) => (

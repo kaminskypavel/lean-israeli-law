@@ -1,11 +1,11 @@
 import Link from "next/link";
 
 import type { Fault } from "@/db/queries";
-import { faultItem, faultLead, faultNote, KINDS } from "@/lib/faults";
+import { type FaultKind, faultItem, faultLead, faultNote, KINDS } from "@/lib/faults";
 
-const LABEL = Object.fromEntries(KINDS.map((k) => [k.kind, k.name]));
+const LABEL = Object.fromEntries(KINDS.map((k) => [k.kind, k.name])) as Record<FaultKind, string>;
 
-type Placed = { fault: Fault; id: string };
+export type Placed = { fault: Fault; id: string };
 
 const target = (f: Fault) =>
   f.targetPageid !== null && (
@@ -17,7 +17,6 @@ const target = (f: Fault) =>
     </>
   );
 
-/** One proved fault, worded as a fault in the Wikisource text. */
 export function FaultNote({ fault, id }: Placed) {
   return (
     <p className="fault" id={id} data-kind={fault.kind}>
@@ -27,7 +26,6 @@ export function FaultNote({ fault, id }: Placed) {
   );
 }
 
-/** The faults at one place, one note per kind, so a provision with many faults still shows its text. */
 export function FaultNotes({ faults }: { faults: Placed[] }) {
   return KINDS.map(({ kind }) => {
     const group = faults.filter((f) => f.fault.kind === kind);
