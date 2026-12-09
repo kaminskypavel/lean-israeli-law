@@ -1,1 +1,954 @@
-@import "tailwindcss";
+/* Security printing, translated: cool security-paper ground, intaglio teal for the frame,
+   near-black ink for text, and one red numbering ink reserved for serials and faults. */
+:root {
+  --paper: #f3f5f0;
+  --paper-deep: #e4ebe6;
+  --sheet: #fbfcfa;
+  --ink: #1c2427;
+  --ink-2: #4a585b;
+  --engrave: #1f4f52;
+  --engrave-soft: #1f4f5259;
+  --red: #b3261e;
+  --red-wash: #b3261e1f;
+  --rule: #c7d0ca;
+  --field: #93a49e;
+  --measure: 68ch;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --wide: 74rem;
+  --label: var(--font-label), "Arial Hebrew", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-reading), "Times New Roman", serif;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--field) var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  /* the colophon sits at the bottom of short pages */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+body > main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+::selection {
+  background: #1f4f5238;
+  color: var(--ink);
+}
+
+a {
+  color: var(--engrave);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--engrave-soft);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--engrave);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+button {
+  font: inherit;
+  font-family: var(--label);
+  font-size: 1rem;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--engrave);
+  color: var(--sheet);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--ink);
+}
+
+/* Frame: the engraved band, the wordmark and the search field. The frame never moves. */
+
+.band {
+  height: 14px;
+  background: url("/band.svg") repeat-x center / auto 100%;
+}
+
+/* the masthead stands on a field of engraved lines; name and search sit on knockouts */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  background: url("/masthead.svg") 0 0 / 1200px 100% repeat-x;
+}
+
+.masthead-row,
+main,
+.colophon p {
+  max-width: var(--wide);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+
+.masthead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.1rem;
+}
+
+.wordmark {
+  background: var(--paper);
+  padding: 0.2rem 0.6rem;
+  margin-inline: -0.6rem;
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.wordmark span {
+  font-family: var(--label);
+  font-weight: 400;
+  font-size: 0.88rem;
+  color: var(--engrave);
+  margin-inline-start: 0.35rem;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+.search input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-family: var(--label);
+  font-size: 1rem;
+  line-height: 1.4;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--ink);
+  caret-color: var(--red);
+}
+
+.search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='%231f4f52' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.search input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+.search input:focus {
+  outline: 2px solid var(--engrave);
+  outline-offset: 1px;
+  border-color: var(--engrave);
+}
+
+.results {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  max-height: min(60vh, 28rem);
+  overflow: auto;
+  background: var(--sheet);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px #1c242729, 0 12px 28px -8px #1c242752;
+  font-family: var(--label);
+}
+
+.results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem 0;
+}
+
+.results a {
+  display: block;
+  padding: 0.5rem 0.85rem;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.results a:hover,
+.results a:focus-visible {
+  background: var(--paper-deep);
+  outline-offset: -2px;
+}
+
+.results-note {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.colophon {
+  margin-top: 5rem;
+  font-family: var(--label);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  padding-bottom: 2.5rem;
+}
+
+.colophon .band {
+  margin-bottom: 1.25rem;
+}
+
+.colophon p {
+  margin-block: 0.5rem;
+}
+
+.colophon strong {
+  color: var(--ink);
+}
+
+/* Shared reading pieces */
+
+.lede {
+  max-width: var(--measure);
+  color: var(--ink-2);
+  margin: 0 0 1.5rem;
+}
+
+.count,
+.figure,
+.refs {
+  font-family: var(--label);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.count {
+  font-weight: 400;
+  font-size: 0.85em;
+  margin-inline-start: 0.35rem;
+}
+
+section > h2 {
+  font-size: clamp(1.3rem, 2.6vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 3.5rem 0 0.5rem;
+}
+
+/* Home */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  padding-block: clamp(2.5rem, 9vw, 5rem) 2rem;
+}
+
+/* the rosette sits behind the numeral, sized to the hero so it is never cut */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-start: -2.5rem;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  background: url("/rosette.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.hero h1 {
+  margin: 0;
+}
+
+.hero .lede {
+  margin: 0;
+  color: var(--ink);
+}
+
+.numeral {
+  display: block;
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: clamp(4.25rem, 21vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--engrave);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.claim {
+  display: block;
+  margin-top: 1rem;
+  max-width: 28ch;
+  font-size: clamp(1.3rem, 3.8vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block: 1px solid var(--ink);
+}
+
+.ledger > div,
+.numbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  border-inline-start: 1px solid var(--rule);
+}
+
+.ledger > div {
+  padding: 1rem 1rem 1.1rem;
+}
+
+.ledger > div:first-child {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.ledger dd,
+.numbers dd {
+  margin: 0;
+  font-family: var(--label);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger dd {
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+}
+
+.ledger dt,
+.numbers dt {
+  font-family: var(--label);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+  margin-top: 0.35rem;
+}
+
+.ledger .red dd,
+.numbers .has-faults dd,
+.numbers .has-faults a {
+  color: var(--red);
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.citation-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 34rem;
+}
+
+.citation-map circle {
+  fill: var(--paper-deep);
+  stroke: var(--engrave);
+  stroke-width: 0.75;
+  transition: fill 0.2s ease-out;
+}
+
+.citation-map a:hover circle,
+.citation-map a:focus-visible circle {
+  fill: #c9dbd3;
+}
+
+.citation-map a:focus-visible {
+  outline: none;
+}
+
+.citation-map a:focus-visible circle {
+  stroke-width: 2;
+}
+
+.citation-map text {
+  text-anchor: middle;
+  font-family: var(--label);
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.citation-map .map-rank {
+  fill: var(--engrave);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-index {
+  counter-reset: rank;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 1.5rem;
+  font-family: var(--label);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.map-index li {
+  counter-increment: rank;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+  break-inside: avoid;
+}
+
+.map-index li::before {
+  content: counter(rank);
+  min-width: 1.4rem;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-index a {
+  flex: 1;
+}
+
+.facts ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.facts li {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  column-gap: 2rem;
+  row-gap: 0.2rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fact-figure {
+  grid-row: span 2;
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--engrave);
+  font-variant-numeric: tabular-nums;
+}
+
+.fact-figure span {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.fault-fact .fact-figure {
+  color: var(--red);
+}
+
+.fact-law {
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+
+.fact-note {
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+/* Law page */
+
+.law-head {
+  padding-top: clamp(1.75rem, 5vw, 3rem);
+}
+
+/* the page's own numbers, set after the counts: Wikisource page, revision, date */
+.serial {
+  margin: 0.6rem 0 0;
+  font-family: var(--label);
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.serial span {
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.law-head h1 {
+  max-width: 34ch;
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  border-block: 1px solid var(--ink);
+}
+
+.numbers > div {
+  padding: 0.7rem 1.25rem 0.8rem;
+}
+
+.numbers > div:first-child {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.numbers dd {
+  font-size: 1.6rem;
+}
+
+.numbers dt a {
+  color: inherit;
+}
+
+.fault-summary {
+  margin-top: 2.5rem;
+}
+
+.fault-summary > h2 {
+  margin-top: 0;
+  color: var(--red);
+}
+
+.fault-summary details {
+  border-top: 1px solid var(--rule);
+  padding-block: 0.6rem;
+}
+
+.fault-summary details:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.fault-summary summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.fault-summary summary::-webkit-details-marker {
+  display: none;
+}
+
+/* an engraved chevron: points along the reading direction when closed, down when open */
+.fault-summary summary::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231f4f52' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(90deg);
+}
+
+.fault-summary details[open] > summary::before {
+  transform: none;
+}
+
+.group-note {
+  margin: 0.4rem 0 0;
+  max-width: var(--measure);
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.fault-summary summary .count {
+  color: var(--red);
+}
+
+.fault-summary ul {
+  list-style: none;
+  margin: 0.5rem 0 0.25rem;
+  padding: 0;
+  columns: 2 20rem;
+  column-gap: 2rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.fault-summary li {
+  break-inside: avoid;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.provisions {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+}
+
+.provision {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, var(--measure));
+  column-gap: 2rem;
+  padding-block: 0.45rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 9rem;
+  scroll-margin-top: 1rem;
+}
+
+.margin {
+  margin: 0.3rem 0 0;
+  font-family: var(--label);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.margin .num {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.flagged .margin .num {
+  color: var(--red);
+}
+
+.text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.amendment {
+  margin: 0.3rem 0 0;
+  font-family: var(--label);
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.provision.division {
+  display: block;
+  margin-top: 2.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ink);
+}
+
+.provision.division h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.provision.signatures .text {
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+
+mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline 2px var(--red);
+  text-underline-offset: 0.28em;
+}
+
+/* proved missing is a solid rule; a borrowed definition, not always an error, is dotted */
+mark[data-kind="borrowed"] {
+  text-decoration-style: dotted;
+}
+
+.fault {
+  margin: 0.15rem 0 0.55rem;
+  max-width: var(--measure);
+  font-family: var(--label);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--red);
+  scroll-margin-top: 1rem;
+  border-radius: 3px;
+}
+
+.fault-kind {
+  font-weight: 700;
+  margin-inline-end: 0.3rem;
+}
+
+.fault[data-kind="borrowed"] .fault-kind {
+  text-decoration: underline dotted 1.5px;
+  text-underline-offset: 0.25em;
+}
+
+.fault a {
+  color: var(--engrave);
+}
+
+/* several faults of one kind: one note, the entries run on */
+.fault ul {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fault li {
+  display: inline;
+  scroll-margin-top: 1rem;
+  border-radius: 3px;
+}
+
+.fault li + li::before {
+  content: " · ";
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the signature moment: a jumped-to fault takes a press of red ink that dries */
+  .fault:target,
+  .fault li:target {
+    animation: press 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.fault:target,
+.fault li:target {
+  background: var(--red-wash);
+  padding-inline: 0.4rem;
+  margin-inline: -0.4rem;
+}
+
+@keyframes press {
+  from {
+    background: #b3261e47;
+  }
+}
+
+.law-level .fault {
+  margin-bottom: 0.8rem;
+}
+
+.law-links ul,
+.publications ul {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  columns: 2 22rem;
+  column-gap: 2.5rem;
+}
+
+.law-links li,
+.publications li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+  break-inside: avoid;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.refs,
+.publications .label {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.publications .cite {
+  white-space: nowrap;
+}
+
+.publications .label {
+  font-family: var(--label);
+  color: var(--ink-2);
+  white-space: normal;
+  text-align: end;
+}
+
+.empty {
+  color: var(--ink-2);
+}
+
+.source p {
+  max-width: var(--measure);
+}
+
+.message {
+  padding-block: 4rem;
+}
+
+.message h1 {
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  font-weight: 800;
+  margin: 0 0 0.75rem;
+}
+
+@media (max-width: 46rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* behind the numeral and claim only, never behind the running text */
+  .hero::before {
+    top: 1.25rem;
+    height: auto;
+    width: 14rem;
+    inset-inline-start: -1rem;
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .numbers > div,
+  .numbers > div:first-child {
+    border-inline-start: 0;
+    padding-inline: 0;
+  }
+
+  .ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ledger > div:nth-child(3) {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .ledger > div:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+
+  .map-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .map-index {
+    font-size: 0.88rem;
+    column-gap: 1rem;
+  }
+
+  .publications li {
+    display: block;
+  }
+
+  .publications .label {
+    display: block;
+    text-align: start;
+  }
+
+  .facts li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fact-figure {
+    grid-row: auto;
+    font-size: 1.6rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .fact-figure span {
+    display: inline;
+    margin-inline-start: 0.3rem;
+  }
+
+  .provision {
+    display: block;
+  }
+
+  .margin {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.15rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .margin .num {
+    display: inline;
+  }
+
+}
+
+.nowrap {
+  white-space: nowrap;
+}

@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from "bun:test";
 
 import { cardTitle, visual, wrap } from "./card-text";
-import { faultNote, KINDS, placeFaults } from "./faults";
+import { faultItem, faultLead, faultNote, isBroken, KINDS, markSpans, placeFaults } from "./faults";
 import { loadKnown, parsePageId } from "./ids";
 import { normalize, search, type TitleEntry } from "./search";
 
@@ -76,6 +76,38 @@ describe("faults", () => {
 
   test("no note calls the law itself wrong", () => {
     for (const { kind } of KINDS) expect(faultNote({ ...base, kind })).not.toMatch(/סתירה|החוק שגוי/);
+  });
+
+  test("only borrowed definitions are not counted as broken references", () => {
+    expect(KINDS.filter((k) => isBroken(k.kind)).map((k) => k.kind)).toEqual(["external", "internal", "cross"]);
+  });
+
+  test("a grouped note keeps the wording rules", () => {
+    for (const { kind } of KINDS) {
+      expect(faultLead(kind)).toMatch(/:$/);
+      expect(faultLead(kind)).not.toMatch(/סתירה|החוק שגוי/);
+    }
+    expect(faultLead("borrowed")).toContain("לא תמיד זו שגיאה");
+    expect(faultItem({ ...base, kind: "cross", targetLaw: "חוק א", shown: "סעיף 9" })).toBe('"סעיף 9" בחוק א');
+  });
+
+  test("every fault phrase that occurs once is marked, overlaps and repeats are not", () => {
+    const text = "לפי חוק א וחוק ב, וחוק ב שוב; גם חוק אב";
+    const spans = markSpans(text, [
+      { ...base, kind: "external", shown: "חוק א" },
+      { ...base, kind: "borrowed", shown: "חוק ב" },
+      { ...base, kind: "external", shown: "גם חוק" },
+      { ...base, kind: "external", shown: "חוק אב" },
+    ]);
+    expect(spans.map((s) => text.slice(s.at, s.end))).toEqual(["גם חוק"]);
+    const once = markSpans("א ב ג", [
+      { ...base, kind: "borrowed", shown: "ג" },
+      { ...base, kind: "external", shown: "א" },
+    ]);
+    expect(once).toEqual([
+      { at: 0, end: 1, kind: "external" },
+      { at: 4, end: 5, kind: "borrowed" },
+    ]);
   });
 
   test("a fault with no provision goes to the law-level block", () => {

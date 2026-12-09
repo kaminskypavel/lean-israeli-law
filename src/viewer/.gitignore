@@ -1,3 +1,9 @@
-# written by scripts/build-index.ts before dev and build
+# written by scripts/prebuild.ts before dev and build
 /public/titles.json
 /generated/
+/.impeccable/
+/PRODUCT.md
+/DESIGN.md
+/public/band.svg
+/public/masthead.svg
+/public/rosette.svg

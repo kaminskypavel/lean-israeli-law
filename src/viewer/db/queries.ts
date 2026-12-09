@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "./client";
@@ -66,3 +66,18 @@ export async function getLaws(pageids: number[]): Promise<LawRow[]> {
   return db.select().from(law).where(inArray(law.pageid, pageids));
 }
 
+
+/** The law citing the most other laws (read once, at build). */
+export async function getMostCiting(): Promise<LawRow> {
+  const [row] = await db.select().from(law).orderBy(desc(law.cites), asc(law.pageid)).limit(1);
+  return row!;
+}
+
+/** The law with the most publication records (read once, at build). */
+export async function getMostPublished(): Promise<{ law: LawRow; publications: number }> {
+  const n = count().as("n");
+  const top = db.select({ pageid: publication.pageid, n }).from(publication).groupBy(publication.pageid)
+    .orderBy(desc(n), asc(publication.pageid)).limit(1).as("top");
+  const [row] = await db.select({ law, publications: top.n }).from(top).innerJoin(law, eq(law.pageid, top.pageid));
+  return row!;
+}

@@ -17,6 +17,6 @@ export default async function Image({ params }: { params: Promise<{ pageid: stri
     { value: law.cites, label: "חוקים שהוא מפנה אליהם" },
     { value: law.citedBy, label: "חוקים מפנים אליו" },
     // shown only when above zero: a card never implies a law is free of errors
-    ...(faults > 0 ? [{ value: faults, label: "הפניות שבורות", accent: true }] : []),
+    ...(faults > 0 ? [{ value: faults, label: "תקלות בטקסט", accent: true }] : []),
   ]);
 }

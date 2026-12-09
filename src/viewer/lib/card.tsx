@@ -7,9 +7,9 @@ import { cardTitle, visual, wrap } from "./card-text";
 export const CARD_SIZE = { width: 1200, height: 630 };
 
 const font = readFile(join(process.cwd(), "assets/fonts/Alef-Bold.ttf"));
-const INK = "#1a1a17";
-const MUTED = "#5c5a52";
-const ACCENT = "#a3271b";
+const INK = "#1c2427";
+const MUTED = "#4a585b";
+const ACCENT = "#b3261e";
 
 export type CardStat = { value: number; label: string; accent?: boolean };
 
@@ -33,10 +33,10 @@ export async function card(kicker: string, title: string, stats: CardStat[]) {
         flexDirection: "column",
         alignItems: "flex-end",
         justifyContent: "space-between",
-        background: "#faf8f2",
+        background: "#f3f5f0",
         color: INK,
         fontFamily: "Alef",
-        borderTop: `14px solid ${INK}`,
+        borderTop: "14px solid #1f4f52",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>

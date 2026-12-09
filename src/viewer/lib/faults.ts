@@ -28,6 +28,54 @@ export function faultNote(f: FaultLike): string {
   }
 }
 
+/** A borrowed definition that is not found is a fault, but not a broken reference: the law it names exists. */
+export const isBroken = (kind: string) => kind !== "borrowed";
+
+/** The opening of one note listing several faults of a kind at the same provision. */
+export function faultLead(kind: string): string {
+  switch (kind) {
+    case "internal":
+      return "הטקסט בוויקיטקסט מפנה לעוגנים האלה, ואין כאלה בחוק זה:";
+    case "external":
+      return "הטקסט בוויקיטקסט מפנה לדפים האלה, שאינם בספר החוקים הפתוח:";
+    case "cross":
+      return "הטקסט בוויקיטקסט מפנה לעוגנים האלה בחוקים אחרים, ואין כאלה שם:";
+    case "borrowed":
+      return "ההגדרות של המונחים האלה שאולות מחוקים אחרים, אך המונח לא נמצא בין ההגדרות שם (לא תמיד זו שגיאה: לעתים ההגדרה מנוסחת אחרת):";
+    default:
+      return "";
+  }
+}
+
+/** One entry of such a list. */
+export function faultItem(f: FaultLike): string {
+  switch (f.kind) {
+    case "internal":
+      return `"${f.shown || f.targetAnchor}"`;
+    case "external":
+      return `"${f.targetLaw}"`;
+    case "cross":
+      return `"${f.shown || f.targetAnchor}" ב${f.targetLaw}`;
+    case "borrowed":
+      return `"${f.shown}" מ${f.targetLaw}`;
+    default:
+      return "";
+  }
+}
+
+/** Where to mark faults in a provision's text: each shown phrase that occurs once, without overlaps. */
+export function markSpans(text: string, faults: FaultLike[]): { at: number; end: number; kind: string }[] {
+  const spans: { at: number; end: number; kind: string }[] = [];
+  for (const f of faults) {
+    const at = f.shown ? text.indexOf(f.shown) : -1;
+    if (at < 0 || text.indexOf(f.shown, at + 1) >= 0) continue;
+    const end = at + f.shown.length;
+    if (spans.some((s) => at < s.end && s.at < end)) continue;
+    spans.push({ at, end, kind: f.kind });
+  }
+  return spans.sort((a, b) => a.at - b.at);
+}
+
 /** Faults by where the page shows them: at a provision, or in the law-level block. */
 export function placeFaults<T extends FaultLike>(faults: T[]): { at: Map<number, T[]>; lawLevel: T[] } {
   const at = new Map<number, T[]>();

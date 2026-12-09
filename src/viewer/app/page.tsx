@@ -1,9 +1,106 @@
-import { count } from "drizzle-orm";
+import Link from "next/link";
 
-import { db } from "@/db/client";
-import { law } from "@/db/schema";
+import { CitationMap, shortTitle } from "@/components/citation-map";
+import { FACTS } from "@/content/facts";
+import { getLaws, getMostCiting, getMostPublished, getStats, getTopCited, type LawRow } from "@/db/queries";
+
+const n = (x: number) => x.toLocaleString("he-IL");
+const faultsOf = (l: LawRow) => l.faultsInternal + l.faultsExternal + l.faultsCross + l.faultsBorrowed;
 
 export default async function Home() {
-  const [row] = await db.select({ n: count() }).from(law);
-  return <main>{row?.n.toLocaleString("he-IL")} חוקים</main>;
+  const [stats, top, citing, published, picked] = await Promise.all([
+    getStats(),
+    getTopCited(),
+    getMostCiting(),
+    getMostPublished(),
+    getLaws(FACTS.map((f) => f.pageid)),
+  ]);
+  const pickedById = new Map(picked.map((l) => [l.pageid, l]));
+  const missing = FACTS.filter((f) => !pickedById.has(f.pageid));
+  if (missing.length) throw new Error(`content/facts.ts names unknown page ids: ${missing.map((f) => f.pageid).join(", ")}`);
+  const stat = (key: string) => {
+    const v = stats[key];
+    if (typeof v !== "number") throw new Error(`meta has no number for ${key}`);
+    return v;
+  };
+  const mostCited = top[0]!;
+
+  const facts = [
+    { law: mostCited, value: mostCited.citedBy, unit: "חוקים מפנים אליו", note: "החוק שהכי הרבה חוקים מפנים אליו." },
+    { law: citing, value: citing.cites, unit: "חוקים שהוא מפנה אליהם", note: "החוק שמפנה להכי הרבה חוקים אחרים." },
+    { law: published.law, value: published.publications, unit: "פרסומים ברשומות", note: "החוק עם הכי הרבה פרסומים ברשומות: החוק עצמו וכל תיקון שלו." },
+    ...FACTS.map((f) => {
+      const law = pickedById.get(f.pageid)!;
+      return { law, value: faultsOf(law), unit: "תקלות בטקסט", note: f.note, fault: true };
+    }),
+  ];
+
+  return (
+    <main className="home">
+      <section className="hero">
+        <h1>
+          <span className="numeral">{n(stat("external"))}</span>
+          <span className="claim">הפניות מחוק לחוק בספר החוקים הפתוח, וכל אחת מהן נבדקה בהוכחה ממוכנת.</span>
+        </h1>
+        <p className="lede">
+          הספר הוא ספר החוקים הפתוח של ויקיטקסט העברי. כל חוק בו הוא קובץ Lean, וההוכחה בודקת שכל הפניה מגיעה ליעד
+          שקיים בספר. ההפניות שהיעד שלהן חסר הן תקלות בטקסט שבוויקיטקסט, לא קביעה שהחוק שגוי: כדי לדעת צריך לבדוק
+          ברשומות.
+        </p>
+      </section>
+
+      <dl className="ledger">
+        <div>
+          <dt>חוקים ותקנות</dt>
+          <dd>{n(stat("laws"))}</dd>
+        </div>
+        <div>
+          <dt>מונחים מוגדרים</dt>
+          <dd>{n(stat("definitions"))}</dd>
+        </div>
+        <div className="red">
+          <dt>הפניות לחוק או לדף שאינו בספר</dt>
+          <dd>{n(stat("external_faults"))}</dd>
+        </div>
+        <div className="red">
+          <dt>הפניות לסעיף שאינו קיים באותו חוק</dt>
+          <dd>{n(stat("internal_faults"))}</dd>
+        </div>
+      </dl>
+      <section className="map-section" aria-labelledby="map-h">
+        <h2 id="map-h">החוקים שכל השאר מפנים אליהם</h2>
+        <p className="lede">ארבעים החוקים שהכי הרבה חוקים מפנים אליהם. שטח כל עיגול לפי מספר החוקים המפנים.</p>
+        <div className="map-grid">
+          <CitationMap laws={top} />
+          <ol className="map-index">
+            {top.map((l) => (
+              <li key={l.pageid}>
+                <Link href={`/law/${l.pageid}`} prefetch={false}>
+                  {shortTitle(l.displayTitle)}
+                </Link>
+                <span className="figure">{n(l.citedBy)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="facts" aria-labelledby="facts-h">
+        <h2 id="facts-h">מן הספר</h2>
+        <ul>
+          {facts.map((f) => (
+            <li key={`${f.law.pageid}-${f.unit}`} className={"fault" in f ? "fault-fact" : undefined}>
+              <span className="fact-figure">
+                {n(f.value)} <span>{f.unit}</span>
+              </span>
+              <Link href={`/law/${f.law.pageid}`} prefetch={false} className="fact-law">
+                {f.law.displayTitle}
+              </Link>
+              <span className="fact-note">{f.note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
 }
