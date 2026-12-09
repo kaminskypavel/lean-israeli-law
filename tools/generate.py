@@ -1,86 +1,245 @@
-"""Turn the Open Law Book (data/raw/laws.jsonl) into Lean values and fault lists.
+"""Turn the Open Law Book (data/raw/laws.jsonl) into the Lean law book and its fault lists.
 
-For each law it reads, in document order, the Open Law Book templates that
-make anchors and references:
-
-  {{ח:סעיף|N|...}}        section N, anchor "סעיף N"
-  {{ח:סעיף*|...|עוגן=A}}  an unnumbered item, anchor A (none without עוגן)
-  {{ח:קטעK|A|...}}        a part, chapter, sign or schedule heading, anchor A
-  any template with עוגן=A  anchor A
-  id="A" (table rows, spans)  anchor A
-  {{ח:פנימי|A|...}}       a reference to anchor A of this law
-  {{ח:חיצוני|LAW#A|...}}  a reference to another page, optionally to its anchor A
+Each law becomes one Lean module holding its whole document (provisions,
+definitions, publication records) and the anchors and references the wiki
+markup tags (see tools/wikitext.py). Its faults are stated as theorems and
+proved by `decide +kernel`, so every count in results/ is kernel-checked.
 
 Outputs:
-  IlLaw/Index.lean        the corpus key index (law titles)
-  Gen/LawsNN.lean         one Law value per law, with its internal and external
-                          faults stated and proved by `decide`
-  Gen/CrossNN.lean        per law, references to a numbered anchor of another law,
-                          stated and proved against that law's own anchors
-  Gen.lean                imports every shard
+  Book/Index.lean        the corpus key index (law page titles)
+  Book/L<pageid>.lean    one law: its value, its internal and external faults
+  Book/Cross/C<NNN>.lean references to an anchor of another law, and definitions
+                         borrowed from another law, checked against that law's value
+  Book/README.md, Book/index/*.md   the title index, one page per first letter
   results/*.csv, results/summary.json
 """
 import collections
 import csv
 import json
+import math
 import os
 import re
+import shutil
 import sys
+import unicodedata
 
-from wikitext import base, norm, parse, title_of
+from wikitext import base, document, norm, parse, title_of, year_of
 
 CHUNK = 400            # list elements per Lean definition
-SHARD_WEIGHT = 6000    # anchors + references per Laws shard
-CROSS_WEIGHT = 4000    # cross references per Cross shard
+CROSS_WEIGHT = 2000    # cross references and borrowed definitions per Cross shard
+INDEX_LIMIT = 400 * 1024  # bytes per title index page; GitHub stops rendering at 500 KiB
 INTERWIKI = re.compile(r"^(w|ויקיפדיה|wikt|ויקימילון|s|ויקיטקסט|en|ar|d|commons|קטגוריה|category|קובץ|file|תמונה|image):", re.I)
+KIND = {"preamble": ".preamble", "division": ".division", "clause": ".clause", "row": ".row",
+        "signatures": ".signatures"}
 
 
 # ---------------------------------------------------------------- Lean output
 
 def lit(s):
-    return json.dumps(s, ensure_ascii=False)
-
-
-def lean_list(items, render):
-    return "[" + ", ".join(render(x) for x in items) + "]"
+    """A Lean string literal. Control and invisible format characters (such as
+    bidi marks) are escaped, so the files show no hidden characters."""
+    out = ['"']
+    for ch in s:
+        if ch == '"' or ch == "\\":
+            out.append("\\" + ch)
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\t":
+            out.append("\\t")
+        elif unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn"):
+            out.append(f"\\x{ord(ch):02x}" if ord(ch) < 0x100 else f"\\u{ord(ch):04x}")
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
 
 
 def chunked_defs(name, typ, items, render):
-    """Definitions of at most CHUNK elements; returns (definition text, expression)."""
+    """Definitions of at most CHUNK elements, one element per line.
+    Returns (definition text, expression)."""
     if not items:
         return "", "[]"
     defs, names = [], []
     for k in range(0, len(items), CHUNK):
-        n = f"{name}_{k // CHUNK}"
+        n = f"{name}_{k // CHUNK}" if len(items) > CHUNK else name
         names.append(n)
-        defs.append(f"def {n} : {typ} := {lean_list(items[k:k + CHUNK], render)}\n")
+        body = ",\n".join("  " + render(x) for x in items[k:k + CHUNK])
+        defs.append(f"def {n} : {typ} := [\n{body}\n]\n\n")
     return "".join(defs), " ++ ".join(names)
 
 
-def pair(p):
-    return f"({lit(p[0])}, {lit(p[1])})"
+def table(name, items):
+    """A Lean `Table` of strings in buckets of about the square root of its length:
+    (bucket definitions, expression)."""
+    width = max(1, math.isqrt(len(items) - 1) + 1) if items else 1
+    buckets = [items[k:k + width] for k in range(0, len(items), width)]
+    many = len(buckets) > 1
+    defs = "".join(f"def {name}{f'_{n}' if many else ''} : List String := [\n" +
+                   ",\n".join("  " + lit(x) for x in b) + "\n]\n\n" for n, b in enumerate(buckets))
+    names = [f"{name}_{n}" if many else name for n in range(len(buckets))]
+    expr = f"⟨{width}, [" + ", ".join(names) + "]⟩" if len(names) <= 8 else \
+        f"⟨{width}, [\n" + ",\n".join("    " + n for n in names) + "\n  ]⟩"
+    return defs, expr
 
 
-def ref3(r):
-    return f"({lit(r[0])}, {lit(r[1])}, {r[2]})"
+def tup(*xs):
+    return "(" + ", ".join(lit(x) if isinstance(x, str) else str(x) for x in xs) + ")"
+
+
+def provision(p):
+    return f"⟨{KIND[p['kind']]}, {lit(p['anchor'])}, {lit(p['number'])}, {lit(p['heading'])}, " \
+           f"{lit(p['amendment'])}, {lit(p['text'])}⟩"
+
+
+def faults_list(items):
+    return "[]" if not items else "[\n" + ",\n".join("    " + tup(*x) for x in items) + "\n  ]"
 
 
 HEADER = """-- Generated by tools/generate.py from the Open Law Book. Do not edit by hand.
+{source}
+import IlLaw.Basic
 {imports}
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-namespace IlLaw.Gen
+namespace IlLaw.Book
 open IlLaw
+
+-- The values are data for the kernel and for readers: no code is compiled for them.
+noncomputable section
 
 """
 
+FOOTER = "end\n\nend IlLaw.Book\n"
 
-def main():
-    laws = [json.loads(l) for l in open("data/raw/laws.jsonl")]
-    all_titles = set(open("data/raw/titles.txt").read().split("\n"))
+CREDIT = """-- Text: Hebrew Wikisource contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+-- Not the official text and not legal advice; the official text is the one published in Reshumot."""
 
-    # Key index: each law's page title, and the names that redirect to it.
+
+def ident(pageid):
+    return f"law_{pageid}"
+
+
+def law_module(o, keys_import="import Book.Index"):
+    """The Lean module for one law."""
+    l, i = o["law"], ident(o["law"]["pageid"])
+    source = (f"-- Source: https://he.wikisource.org/?curid={l['pageid']} "
+              f"(revision {l['revid']}, {l['timestamp']})\n{CREDIT}\n"
+              "-- A provision is ⟨kind, anchor, number, heading, amendment note, text⟩.")
+    body = []
+    fields = []
+    d, e = table(f"{i}_anchors", o["anchors"])
+    body.append(d)
+    fields.append(f"  anchors := {e}")
+    for suffix, typ, items, render in [
+        ("internalRefs", "List (String × String × Nat)", o["int_refs"], lambda r: tup(*r)),
+        ("externalRefs", "List (String × String × Nat)", o["ext_refs"], lambda r: tup(*r)),
+        ("provisions", "List Provision", o["doc"]["provisions"], provision),
+        ("definitions", "List Definition", o["doc"]["definitions"],
+         lambda d: f"⟨{lit(d[0])}, {lit(d[1])}, {lit(d[2])}⟩"),
+        ("publications", "List Publication", o["doc"]["publications"],
+         lambda p: f"⟨{lit(p[0])}, {lit(p[1])}, {lit(p[2])}⟩"),
+    ]:
+        d, e = chunked_defs(f"{i}_{suffix}", typ, items, render)
+        body.append(d)
+        fields.append(f"  {suffix} := {e}")
+    year = f"some {o['year']}" if o["year"] is not None else "none"
+    body.append(
+        f"/-- {o['title']} -/\n"
+        f"def {i} : Law where\n"
+        f"  key := {lit(l['title'])}\n"
+        f"  title := {lit(o['title'])}\n"
+        f"  year := {year}\n"
+        f"  revision := {l['revid']}\n" + "\n".join(fields) + "\n\n"
+        f"theorem {i}_internal : internalFaults {i} = {faults_list(o['int_faults'])} := by decide +kernel\n\n"
+        f"theorem {i}_external : externalFaults keys {i} = {faults_list(o['ext_faults'])} := by decide +kernel\n")
+    return HEADER.format(source=source, imports=keys_import) + "".join(body) + "\n" + FOOTER
+
+
+def index_module(keys):
+    d, e = table("keys", keys)
+    return ("-- Generated by tools/generate.py. Do not edit by hand.\n"
+            "import IlLaw.Basic\n\n"
+            "/-! The corpus key index: the page title of every law in the Open Law Book, sorted. -/\n\n"
+            "namespace IlLaw.Book\nopen IlLaw\n\nnoncomputable section\n\n" + d +
+            f"def keys : Table := {e}\n\n" + FOOTER)
+
+
+def cross_shards(laws, out):
+    """Cross shards by weight: [(module name, text)]. Each imports only the
+    law modules its references target."""
+    citing = [l for l in laws if out[l["title"]]["cross"] or out[l["title"]]["borrows"]]
+    groups, cur, w = [], [], 0
+    for l in citing:
+        o = out[l["title"]]
+        cur.append(o)
+        w += len(o["cross"]) + len(o["borrows"])
+        if w >= CROSS_WEIGHT:
+            groups.append(cur)
+            cur, w = [], 0
+    if cur:
+        groups.append(cur)
+    shards = []
+    for n, group in enumerate(groups):
+        targets = sorted({out[c[1]]["law"]["pageid"] for o in group for c in o["cross"] + o["borrows"]})
+        body = []
+        for o in group:
+            i = ident(o["law"]["pageid"])
+            for suffix, typ, check, refs, faults in [
+                ("cross", "List CrossRef", "crossFaults", o["cross"], o["cross_faults"]),
+                ("borrowed", "List BorrowRef", "borrowFaults", o["borrows"], o["borrow_faults"]),
+            ]:
+                if not refs:
+                    continue
+                d, e = chunked_defs(f"{i}_{suffix}", typ, refs,
+                                    lambda r: f"({lit(r[0])}, {ident(out[r[1]]['law']['pageid'])}, {lit(r[2])}, {r[3]})")
+                body.append(d)
+                body.append(f"/-- {o['title']} -/\ntheorem {i}_{suffix}_faults : {check} ({e}) = "
+                            f"{faults_list(faults)} := by decide +kernel\n\n")
+        imports = "".join(f"import Book.L{p}\n" for p in targets)
+        source = "-- References from one law to another, checked against the cited law's own value."
+        shards.append((f"C{n:03d}", HEADER.format(source=source, imports=imports) + "".join(body) + FOOTER))
+    return shards
+
+
+def index_pages(rows):
+    """The title index: {path under Book/: markdown}. rows are (title, year, pageid),
+    one page per first letter, split into numbered parts past INDEX_LIMIT."""
+    by_letter = collections.defaultdict(list)
+    for title, year, pageid in sorted(rows):
+        first = title[0]
+        by_letter[first if "א" <= first <= "ת" else "other"].append((title, year, pageid))
+    pages, links = {}, []
+    for letter in sorted(by_letter):
+        lines = [f"| [{t.replace('|', '&#124;')}](../L{p}.lean) | {y or ''} |\n" for t, y, p in by_letter[letter]]
+        parts, cur, size = [], [], 0
+        for line in lines:
+            if cur and size + len(line.encode()) > INDEX_LIMIT - 1024:
+                parts.append(cur)
+                cur, size = [], 0
+            cur.append(line)
+            size += len(line.encode())
+        parts.append(cur)
+        for k, part in enumerate(parts):
+            name = letter if len(parts) == 1 else f"{letter}-{k + 1}"
+            label = "Other" if letter == "other" else letter
+            if len(parts) > 1:
+                label += f" ({k + 1})"
+            pages[f"index/{name}.md"] = (f"# {label}\n\n[All letters](../README.md)\n\n"
+                                         "| Law | Year |\n|---|---|\n" + "".join(part))
+            links.append(f"[{label}](index/{name}.md) ({len(part)})")
+    pages["README.md"] = ("# The law book\n\n"
+                          f"{len(rows):,} laws and regulations of the Open Law Book, one Lean file each "
+                          "(`L<page id>.lean`). Titles by first letter:\n\n" + " · ".join(links) + "\n\n"
+                          "The text is from Hebrew Wikisource, CC BY-SA 4.0. It is not the official text "
+                          "and not legal advice.\n")
+    return pages
+
+
+# ---------------------------------------------------------------- data pass
+
+def analyze(laws, all_titles):
+    """One pass over the corpus: every law's value data, its faults, and the CSV rows."""
     keys = sorted(l["title"] for l in laws)
     key_pos = {k: i for i, k in enumerate(keys)}
     resolve = {l["title"]: (l["title"], "") for l in laws}
@@ -89,44 +248,47 @@ def main():
             name, _, anchor = r.partition("\t")
             resolve.setdefault(norm(name), (l["title"], anchor))
 
-    parsed = {}
+    out = {}
     for l in laws:
         anchors, internal, external = parse(l["wikitext"])
-        parsed[l["title"]] = (l, anchors, internal, external)
-    anchor_pos = {t: {a: i for i, a in enumerate(p[1])} for t, p in parsed.items()}
-    ident = {l["title"]: f"law_{l['pageid']}" for l in laws}
+        title = title_of(l["wikitext"], l["title"])
+        out[l["title"]] = dict(law=l, title=title, year=year_of(title), anchors=anchors,
+                               internal=internal, external=external, doc=document(l["wikitext"]))
+    for o in out.values():
+        o["anchor_pos"] = {a: i for i, a in enumerate(o["anchors"])}
+        pos = {}
+        for i, d in enumerate(o["doc"]["definitions"]):
+            pos.setdefault(d[1], i)
+        o["def_pos"] = pos
 
-    rows_int, rows_ext, rows_cross, rows_url = [], [], [], []
+    rows = {k: [] for k in ("internal", "external", "cross", "borrowed", "url")}
     stats = collections.Counter()
-    out = {}  # title -> dict of Lean-ready data
-    for title, (l, anchors, internal, external) in parsed.items():
-        apos = anchor_pos[title]
+    for title, o in out.items():
+        apos, n_anchors = o["anchor_pos"], len(o["anchors"])
         int_refs, int_faults = [], []
-        for site, target in internal:
+
+        def internal(site, target, shown):
             a = base(target.lstrip("#"))
-            p = apos.get(a, len(anchors))
+            p = apos.get(a, n_anchors)
             int_refs.append((site, a, p))
             stats["internal"] += 1
-            if p == len(anchors):
+            if p == n_anchors:
                 int_faults.append((site, a))
-                rows_int.append([title, site, target])
-        ext_refs, ext_faults, cross = [], [], []
-        for site, target in external:
+                rows["internal"].append([title, site, shown])
+
+        for site, target in o["internal"]:
+            internal(site, target, target)
+        ext_refs, ext_faults, cross, cross_faults = [], [], [], []
+        for site, target in o["external"]:
             t = target.strip()
             if re.match(r"^(https?:|mailto:|//)", t) or INTERWIKI.match(t):
                 stats["url_or_interwiki"] += 1
-                rows_url.append([title, site, t])
+                rows["url"].append([title, site, t])
                 continue
             law, _, anchor = t.partition("#")
             law = norm(law)
             if not law:  # "#סעיף 5" written as external: a reference to this law
-                a = base(anchor)
-                p = apos.get(a, len(anchors))
-                int_refs.append((site, a, p))
-                stats["internal"] += 1
-                if p == len(anchors):
-                    int_faults.append((site, a))
-                    rows_int.append([title, site, target])
+                internal(site, anchor, target)
                 continue
             stats["external"] += 1
             hit = resolve.get(law)
@@ -134,7 +296,7 @@ def main():
                 ext_refs.append((site, law, len(keys)))
                 ext_faults.append((site, law))
                 kind = "page-outside-open-law-book" if law in all_titles else "no-such-page"
-                rows_ext.append([title, site, law, kind])
+                rows["external"].append([title, site, law, kind])
                 stats[f"external_{kind}"] += 1
                 continue
             target_title, red_anchor = hit
@@ -142,120 +304,85 @@ def main():
             anchor = anchor or red_anchor
             if anchor:
                 a = base(anchor)
-                tpos = anchor_pos[target_title]
-                p = tpos.get(a, len(tpos))
+                tpos = out[target_title]["anchor_pos"]
+                p = tpos.get(a, len(out[target_title]["anchors"]))
                 cross.append((site, target_title, a, p))
                 stats["cross"] += 1
-                if p == len(tpos):
-                    rows_cross.append([title, site, target_title, anchor])
-        out[title] = dict(law=l, anchors=anchors, int_refs=int_refs, int_faults=int_faults,
-                          ext_refs=ext_refs, ext_faults=ext_faults, cross=cross)
+                if p == len(out[target_title]["anchors"]):
+                    cross_faults.append((site, target_title, a))
+                    rows["cross"].append([title, site, target_title, anchor])
+        borrows, borrow_faults = [], []
+        for site, key, term, law, anchor in o["doc"]["borrows"]:
+            hit = resolve.get(norm(law))
+            if hit is None:  # already an external fault
+                stats["borrowed_law_missing"] += 1
+                continue
+            target = out[hit[0]]
+            p = target["def_pos"].get(key, len(target["doc"]["definitions"]))
+            borrows.append((site, hit[0], key, p))
+            stats["borrowed"] += 1
+            if p == len(target["doc"]["definitions"]):
+                borrow_faults.append((site, hit[0], key))
+                rows["borrowed"].append([title, site, term, hit[0], anchor])
+        o.update(int_refs=int_refs, int_faults=int_faults, ext_refs=ext_refs, ext_faults=ext_faults,
+                 cross=cross, cross_faults=cross_faults, borrows=borrows, borrow_faults=borrow_faults)
+
     stats["laws"] = len(laws)
     stats["anchors"] = sum(len(o["anchors"]) for o in out.values())
-    stats["internal_faults"] = len(rows_int)
-    stats["external_faults"] = len(rows_ext)
-    stats["cross_faults"] = len(rows_cross)
+    for k in ("provisions", "definitions", "publications"):
+        stats[k] = sum(len(o["doc"][k]) for o in out.values())
+    stats["internal_faults"] = len(rows["internal"])
+    stats["external_faults"] = len(rows["external"])
+    stats["cross_faults"] = len(rows["cross"])
+    stats["borrowed_faults"] = len(rows["borrowed"])
+    return keys, out, rows, dict(sorted(stats.items()))
 
-    write_gen_root(write_lean(laws, keys, out, ident))
+
+# ---------------------------------------------------------------- files
+
+def write_book(laws, keys, out):
+    shutil.rmtree("Book", ignore_errors=True)
+    os.makedirs("Book/Cross")
+    os.makedirs("Book/index")
+    with open("Book/Index.lean", "w") as f:
+        f.write(index_module(keys))
+    for l in laws:
+        with open(f"Book/L{l['pageid']}.lean", "w") as f:
+            f.write(law_module(out[l["title"]]))
+    for name, text in cross_shards(laws, out):
+        with open(f"Book/Cross/{name}.lean", "w") as f:
+            f.write(text)
+    rows = [(o["title"], o["year"], o["law"]["pageid"]) for o in out.values()]
+    for path, text in index_pages(rows).items():
+        with open(f"Book/{path}", "w") as f:
+            f.write(text)
+
+
+def write_results(rows, stats):
     os.makedirs("results", exist_ok=True)
-    for name, header, rows in [
-        ("faults-internal.csv", ["law", "site", "cited_anchor"], rows_int),
-        ("faults-external.csv", ["law", "site", "cited_page", "kind"], rows_ext),
-        ("faults-cross.csv", ["law", "site", "cited_law", "cited_anchor"], rows_cross),
-        ("url-and-interwiki-refs.csv", ["law", "site", "target"], rows_url),
+    for name, header, key in [
+        ("faults-internal.csv", ["law", "site", "cited_anchor"], "internal"),
+        ("faults-external.csv", ["law", "site", "cited_page", "kind"], "external"),
+        ("faults-cross.csv", ["law", "site", "cited_law", "cited_anchor"], "cross"),
+        ("faults-borrowed.csv", ["law", "site", "term", "cited_law", "cited_anchor"], "borrowed"),
+        ("url-and-interwiki-refs.csv", ["law", "site", "target"], "url"),
     ]:
         with open(f"results/{name}", "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(header)
-            w.writerows(rows)
-    json.dump(dict(sorted(stats.items())), open("results/summary.json", "w"), ensure_ascii=False, indent=2)
-    print(json.dumps(dict(sorted(stats.items())), ensure_ascii=False))
+            w.writerows(rows[key])
+    with open("results/summary.json", "w") as f:
+        json.dump(stats, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
-def write_lean(laws, keys, out, ident):
-    os.makedirs("Gen", exist_ok=True)
-    for f in os.listdir("Gen"):
-        if f.endswith(".lean"):
-            os.remove(os.path.join("Gen", f))
-
-    d, expr = chunked_defs("keysPart", "List String", keys, lit)
-    with open("IlLaw/Index.lean", "w") as f:
-        f.write("-- Generated by tools/generate.py. Do not edit by hand.\n"
-                "/-! The corpus key index: the page title of every law in the Open Law Book. -/\n"
-                "namespace IlLaw\n\n" + d + f"\ndef keys : List String := {expr}\n\nend IlLaw\n")
-
-    # Laws shards, by weight.
-    shard_of, shards, cur, w = {}, [], [], 0
-    for l in laws:
-        o = out[l["title"]]
-        cur.append(l["title"])
-        w += len(o["anchors"]) + len(o["int_refs"]) + len(o["ext_refs"])
-        if w >= SHARD_WEIGHT:
-            shards.append(cur)
-            cur, w = [], 0
-    if cur:
-        shards.append(cur)
-    modules = []
-    for n, titles in enumerate(shards):
-        mod = f"Laws{n:03d}"
-        modules.append(mod)
-        body = []
-        for t in titles:
-            shard_of[t] = mod
-            o, i = out[t], ident[t]
-            parts = []
-            for suffix, typ, items, render in [
-                ("anchors", "List String", o["anchors"], lit),
-                ("int", "List (String × String × Nat)", o["int_refs"], ref3),
-                ("ext", "List (String × String × Nat)", o["ext_refs"], ref3),
-            ]:
-                dd, e = chunked_defs(f"{i}_{suffix}", typ, items, render)
-                body.append(dd)
-                parts.append(e)
-            body.append(
-                f"/-- {o['law']['title']} (revision {o['law']['revid']}) -/\n"
-                f"def {i} : Law := {{ key := {lit(t)}, title := {lit(title_of(o['law']['wikitext'], t))}, "
-                f"anchors := {parts[0]}, internalRefs := {parts[1]}, externalRefs := {parts[2]} }}\n"
-                f"theorem {i}_internal : internalFaults {i} = {lean_list(o['int_faults'], pair)} := by decide +kernel\n"
-                f"theorem {i}_external : externalFaults keys {i} = {lean_list(o['ext_faults'], pair)} := by decide +kernel\n\n")
-        with open(f"Gen/{mod}.lean", "w") as f:
-            f.write(HEADER.format(imports="import IlLaw.Basic\nimport IlLaw.Index") + "".join(body) + "end IlLaw.Gen\n")
-
-    # Cross shards: each law's references to anchors of other laws.
-    cross_laws = [l["title"] for l in laws if out[l["title"]]["cross"]]
-    groups, cur, w = [], [], 0
-    for t in cross_laws:
-        cur.append(t)
-        w += len(out[t]["cross"])
-        if w >= CROSS_WEIGHT:
-            groups.append(cur)
-            cur, w = [], 0
-    if cur:
-        groups.append(cur)
-    for n, titles in enumerate(groups):
-        mod = f"Cross{n:03d}"
-        modules.append(mod)
-        deps = sorted({shard_of[t] for t in titles} | {shard_of[c[1]] for t in titles for c in out[t]["cross"]})
-        body = []
-        for t in titles:
-            o, i = out[t], ident[t]
-            refs = [(c[0], ident[c[1]], c[2], c[3]) for c in o["cross"]]
-            faults = [(c[0], c[1], c[2]) for c in o["cross"] if c[3] == len(out[c[1]]["anchors"])]
-            dd, e = chunked_defs(f"{i}_cross", "List CrossRef", refs,
-                                 lambda r: f"({lit(r[0])}, {r[1]}, {lit(r[2])}, {r[3]})")
-            body.append(dd)
-            body.append(f"theorem {i}_cross_faults : crossFaults ({e}) = "
-                        f"{lean_list(faults, lambda x: f'({lit(x[0])}, {lit(x[1])}, {lit(x[2])})')} := by decide +kernel\n\n")
-        imports = "import IlLaw.Basic\n" + "".join(f"import Gen.{m}\n" for m in deps)
-        with open(f"Gen/{mod}.lean", "w") as f:
-            f.write(HEADER.format(imports=imports) + "".join(body) + "end IlLaw.Gen\n")
-
-    return modules
-
-
-def write_gen_root(modules):
-    with open("Gen.lean", "w") as f:
-        f.write("-- Generated by tools/generate.py. Do not edit by hand.\n" + "".join(f"import Gen.{m}\n" for m in modules))
+def main():
+    laws = [json.loads(l) for l in open("data/raw/laws.jsonl")]
+    all_titles = set(open("data/raw/titles.txt").read().split("\n"))
+    keys, out, rows, stats = analyze(laws, all_titles)
+    write_book(laws, keys, out)
+    write_results(rows, stats)
+    print(json.dumps(stats, ensure_ascii=False))
 
 
 if __name__ == "__main__":

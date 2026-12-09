@@ -11,7 +11,7 @@ def lawX : Law where
   title := "חוק X, התשפ״ז–2026"
   year := some 2026
   revision := 1
-  anchors := ["סעיף 1", "סעיף 2"]
+  anchors := ⟨2, [["סעיף 1", "סעיף 2"]]⟩
   internalRefs := [("סעיף 2", "סעיף 1", 0), ("סעיף 2", "סעיף 9", 2)]
   externalRefs := []
   provisions := [
@@ -22,6 +22,17 @@ def lawX : Law where
   publications := []
 
 example : internalFaults lawX = [("סעיף 2", "סעיף 9")] := by decide +kernel
+
+/-- A key index of five keys in buckets of two: key number 3 is bucket 1, position 1. -/
+def keysX : Table := ⟨2, [["חוק A", "חוק B"], ["חוק X", "חוק Y"], ["חוק Z"]]⟩
+
+example : keysX.get? 3 = some "חוק Y" := by decide +kernel
+
+/-- One reference holds its key number, one carries a wrong number, one cites
+    a law outside the index (number 5, past the end). -/
+example : externalFaults keysX { lawX with
+    externalRefs := [("סעיף 1", "חוק X", 2), ("סעיף 1", "חוק Z", 3), ("סעיף 2", "חוק W", 5)] } =
+    [("סעיף 1", "חוק Z"), ("סעיף 2", "חוק W")] := by decide +kernel
 
 /-- The cited law defines the borrowed term at the position given. -/
 example : borrowFaults [("סעיף 1", lawX, "עובד", 0)] = [] := by decide +kernel

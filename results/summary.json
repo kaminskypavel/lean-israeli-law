@@ -1,0 +1,19 @@
+{
+  "anchors": 166252,
+  "borrowed": 11931,
+  "borrowed_faults": 4252,
+  "borrowed_law_missing": 28,
+  "cross": 68827,
+  "cross_faults": 277,
+  "definitions": 73129,
+  "external": 123617,
+  "external_faults": 621,
+  "external_no-such-page": 602,
+  "external_page-outside-open-law-book": 19,
+  "internal": 141229,
+  "internal_faults": 450,
+  "laws": 6204,
+  "provisions": 196119,
+  "publications": 51744,
+  "url_or_interwiki": 11266
+}

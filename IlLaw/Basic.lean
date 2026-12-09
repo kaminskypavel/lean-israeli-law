@@ -17,6 +17,23 @@ lookup and one string comparison per reference.
 
 namespace IlLaw
 
+/-- A list of strings cut into buckets of `width`, so that looking up
+    entry `p` walks at most the bucket list and one bucket: entry `p` is at
+    position `p % width` of bucket `p / width`. The corpus key index and
+    each law's anchors are stored this way; with buckets of about the
+    square root of the length, a lookup walks tens of cells, not thousands. -/
+structure Table where
+  width : Nat
+  buckets : List (List String)
+  deriving Repr
+
+/-- Entry `p` of the table, if there is one. -/
+def Table.get? (t : Table) (p : Nat) : Option String :=
+  (t.buckets[p / t.width]?).bind (·[p % t.width]?)
+
+/-- The entries in order. -/
+def Table.toList (t : Table) : List String := t.buckets.flatten
+
 /-- What a provision is.
     - `preamble`: the text before the first heading or section.
     - `division`: a part, chapter, sign or schedule heading (`{{ח:קטעK}}`).
@@ -67,12 +84,12 @@ structure Publication where
     - `anchors`: every anchor the page defines, in order, each once:
       "סעיף N" for each `{{ח:סעיף|N}}`, the first parameter of each
       `{{ח:קטעK}}` heading ("פרק ב", "תוספת 1"), each `עוגן=` and each
-      `id=`.
+      `id=`. Stored as a `Table`.
     - `internalRefs`: `{{ח:פנימי|A}}` as (site, anchor, position): the
       citing anchor, the anchor cited (a subsection reference such as
       "סעיף 5(ב)" cites "סעיף 5"), and its position in `anchors`, or
-      `anchors.length` when absent.
-    - `externalRefs`: `{{ח:חיצוני|LAW}}` as (site, law key, position)
+      the number of anchors when absent.
+    - `externalRefs`: `{{ח:חיצוני|LAW}}` as (site, law key, key number)
       in the corpus key index. A site is the label of the citing
       section, or "פתיח" before the first section.
     - `provisions`, `definitions`, `publications`: the document. -/
@@ -81,7 +98,7 @@ structure Law where
   title : String
   year : Option Nat
   revision : Nat
-  anchors : List String
+  anchors : Table
   internalRefs : List (String × String × Nat)
   externalRefs : List (String × String × Nat)
   provisions : List Provision
@@ -90,16 +107,16 @@ structure Law where
   deriving Repr
 
 /-- Internal references whose cited anchor is not in this law:
-    the position carried must hold exactly the anchor cited. -/
+    the anchor number carried must hold exactly the anchor cited. -/
 def internalFaults (l : Law) : List (String × String) :=
   l.internalRefs.filterMap fun r =>
-    if l.anchors[r.2.2]? == some r.2.1 then none else some (r.1, r.2.1)
+    if l.anchors.get? r.2.2 == some r.2.1 then none else some (r.1, r.2.1)
 
-/-- External references whose cited law is not in the corpus index
-    (titles and redirects of every page that opens with `{{ח:התחלה}}`). -/
-def externalFaults (keys : List String) (l : Law) : List (String × String) :=
+/-- External references whose cited law is not in the corpus key index:
+    the key number carried must hold exactly the law cited. -/
+def externalFaults (keys : Table) (l : Law) : List (String × String) :=
   l.externalRefs.filterMap fun r =>
-    if keys[r.2.2]? == some r.2.1 then none else some (r.1, r.2.1)
+    if keys.get? r.2.2 == some r.2.1 then none else some (r.1, r.2.1)
 
 /-- A reference from one law to an anchor of another
     (`{{ח:חיצוני|LAW#סעיף N}}`): (site, target law, anchor, position).
@@ -110,7 +127,7 @@ abbrev CrossRef := String × Law × String × Nat
 /-- Cross-law references whose cited anchor is not in the cited law. -/
 def crossFaults (refs : List CrossRef) : List (String × String × String) :=
   refs.filterMap fun r =>
-    if r.2.1.anchors[r.2.2.2]? == some r.2.2.1 then none
+    if r.2.1.anchors.get? r.2.2.2 == some r.2.2.1 then none
     else some (r.1, r.2.1.key, r.2.2.1)
 
 /-- A definition borrowed from another law ("”עובד“ – כהגדרתו בחוק X"):

@@ -5,5 +5,9 @@ defaultTargets = ["IlLaw"]
 [[lean_lib]]
 name = "IlLaw"
 
+# The generated law book: one module per law plus the Cross shards. Not a default
+# target; CI builds it with `lake build IlLaw Book`, and local builds go through
+# tools/build_serial.py, one module at a time.
 [[lean_lib]]
-name = "Gen"
+name = "Book"
+globs = ["Book.+"]
