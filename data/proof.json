@@ -1,0 +1,6 @@
+{
+  "lean": "leanprover/lean4:v4.23.0",
+  "modules": 6248,
+  "digest": "75beec17db2ac71389cd9ed72fe38cd38a678c7ce02002cb3748f499cb6d15e5",
+  "finished": "2026-12-09T22:16:09+00:00"
+}
