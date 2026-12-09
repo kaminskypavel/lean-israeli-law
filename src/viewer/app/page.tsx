@@ -71,7 +71,7 @@ export default async function Home() {
       </dl>
       <section className="map-section" aria-labelledby="map-h">
         <h2 id="map-h">החוקים שכל השאר מפנים אליהם</h2>
-        <p className="lede">ארבעים החוקים שהכי הרבה חוקים מפנים אליהם. שטח כל עיגול לפי מספר החוקים המפנים.</p>
+        <p className="lede">{n(top.length)} החוקים שהכי הרבה חוקים מפנים אליהם. שטח כל עיגול לפי מספר החוקים המפנים.</p>
         <div className="map-grid">
           <CitationMap laws={top} />
           <ol className="map-index">

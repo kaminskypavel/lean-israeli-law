@@ -3,16 +3,21 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Search } from "@/components/search";
+import { getStats } from "@/db/queries";
 import { label, reading } from "@/lib/fonts";
+import { num } from "@/lib/format";
 import { license, repository } from "@/lib/links";
 import "./globals.css";
 
 // metadataBase is left unset: Next.js then uses the production URL on production,
 // the deployment's own URL on previews, and localhost locally.
-export const metadata: Metadata = {
-  title: { default: "ספר החוקים הפתוח, נבדק ב־Lean", template: "%s · ספר החוקים הפתוח ב־Lean" },
-  description: "6,204 חוקים ותקנות מספר החוקים הפתוח שבוויקיטקסט, וכל הפניה ביניהם נבדקה בהוכחה ממוכנת.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { laws } = await getStats();
+  return {
+    title: { default: "ספר החוקים הפתוח, נבדק ב־Lean", template: "%s · ספר החוקים הפתוח ב־Lean" },
+    description: `${num(Number(laws))} חוקים ותקנות מספר החוקים הפתוח שבוויקיטקסט, וכל הפניה ביניהם נבדקה בהוכחה ממוכנת.`,
+  };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

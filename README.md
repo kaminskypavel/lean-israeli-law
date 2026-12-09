@@ -110,8 +110,9 @@ uv run tools/build_serial.py Book.L279        # one law and what it imports
 uv run tools/build_serial.py --all            # the whole book, one module at a time
 ```
 
-CI builds the whole book on every push ([`.github/workflows/build.yml`](.github/workflows/build.yml)).
-`tools/build_serial.py` builds one module at a time on purpose: a bare `lake build Book` runs one Lean process
+CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) runs the Python tests, builds `IlLaw` and checks the
+web viewer; it does not build the book, which takes hours. The book is proved locally with `tools/build_serial.py`,
+one module at a time on purpose: a bare `lake build Book` runs one Lean process
 per core, and the heaviest modules (the corpus key index, the largest laws) take 3 to 5 GB each.
 
 ## Web viewer
@@ -136,7 +137,9 @@ The hosted site runs on Vercel with root directory `src/viewer` and three enviro
 
 To refresh the site's data:
 
-1. Regenerate (see Rebuild), commit, push, and wait for CI's `build` run to pass for that commit.
+1. Regenerate (see Rebuild), commit, push, and wait for CI's `build` run to pass for that commit. If the dump is
+   new, update its date in the site footer ([`src/viewer/app/layout.tsx`](src/viewer/app/layout.tsx)) and under
+   Limits below.
 2. `uv run tools/upload_db.py`. It refuses unless the working tree is clean, the database matches
    `data/results/summary.json` and the committed Lean and results files, and CI passed for `HEAD`. Then it creates a
    new Turso database from the file (Turso cannot shrink a database, so every refresh is a new one) and prints

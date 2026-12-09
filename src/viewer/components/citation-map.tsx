@@ -19,7 +19,7 @@ export function CitationMap({ laws }: { laws: LawRow[] }) {
     .padding(3)(hierarchy<Node>({ children: laws.map((law) => ({ law })) }).sum((d) => d.law?.citedBy ?? 0));
   return (
     <svg className="citation-map" viewBox={`0 0 ${SIZE} ${SIZE}`} role="group" aria-labelledby="map-title">
-      <title id="map-title">מפת ארבעים החוקים שהכי הרבה חוקים מפנים אליהם, שטח כל עיגול לפי מספר החוקים המפנים</title>
+      <title id="map-title">{`מפת ${laws.length} החוקים שהכי הרבה חוקים מפנים אליהם, שטח כל עיגול לפי מספר החוקים המפנים`}</title>
       {root.leaves().map((n) => {
         const law = n.data.law!;
         const label = `${rank.get(law.pageid)}. ${law.displayTitle}: ${num(law.citedBy)} חוקים מפנים אליו`;

@@ -8,9 +8,11 @@ permissions:
   contents: read
 
 jobs:
+  # The law book itself (src/Book) is proved locally with tools/build_serial.py, not here:
+  # its heaviest modules take 3 to 5 GB each and the whole book takes hours.
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -19,8 +21,31 @@ jobs:
       - name: Python tests
         run: uv run --frozen -m unittest discover -s tests
 
-      # Builds the hand-written library and the whole law book, warnings as errors.
-      # The .lake cache is restored first, so unchanged modules are not rebuilt.
+      # The hand-written library and its examples, warnings as errors.
       - uses: leanprover/lean-action@v1
         with:
-          build-args: "IlLaw Book --wfail"
+          build-args: "IlLaw --wfail"
+
+  viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/viewer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - run: bun install --frozen-lockfile
+
+      - name: Tests
+        run: bun test
+
+      # scripts/prebuild.ts writes generated/ids.json from the database, which CI does not have;
+      # an empty list is enough for the type check.
+      - name: Type check
+        run: |
+          mkdir -p generated
+          echo '[]' > generated/ids.json
+          bun run check-types
