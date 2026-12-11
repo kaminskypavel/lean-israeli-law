@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { Contents, contentsOf } from "@/components/contents";
 import { FaultNotes } from "@/components/fault-note";
 import { LawLinks } from "@/components/law-links";
 import { Provision } from "@/components/provision";
@@ -52,6 +53,7 @@ export default async function LawPage({ params }: Props) {
   const groups = KINDS.map((k) => ({ ...k, faults: faults.filter((f) => f.kind === k.kind) })).filter(
     (g) => g.faults.length > 0,
   );
+  const { parts, shown } = contentsOf(provisions, (ordinal) => at.has(ordinal));
 
   return (
     <main className="law">
@@ -107,8 +109,7 @@ export default async function LawPage({ params }: Props) {
         <section id="faults" className="fault-summary">
           <h2>תקלות בטקסט שבוויקיטקסט</h2>
           <p className="lede">
-            המכונה הוכיחה כל אחת מהתקלות האלה. הפניה שבורה מצביעה על יעד שאינו קיים בספר החוקים הפתוח. זו תקלה
-            בטקסט שבוויקיטקסט, לא קביעה שהחוק שגוי; כדי לדעת צריך לבדוק ברשומות.
+            הפניה שבורה מצביעה על חוק או סעיף שאינם בספר החוקים הפתוח. רק ברשומות אפשר לראות אם הטעות היא בחוק עצמו.
           </p>
           {groups.map((g) => (
             <details key={g.kind} open={g.faults.length <= 10}>
@@ -117,8 +118,8 @@ export default async function LawPage({ params }: Props) {
               </summary>
               {g.kind === "borrowed" && (
                 <p className="group-note">
-                  החוק שואל את ההגדרה מחוק אחר, והמונח לא נמצא בין ההגדרות שם. לא תמיד זו שגיאה: לעתים ההגדרה
-                  מנוסחת אחרת.
+                  המונח מוגדר כאן לפי חוק אחר, ולא נמצא בין ההגדרות שם. לא תמיד זו שגיאה: לפעמים ההגדרה מנוסחת
+                  אחרת.
                 </p>
               )}
               <ul>
@@ -135,22 +136,25 @@ export default async function LawPage({ params }: Props) {
         </section>
       )}
 
-      <ol className="provisions">
-        {provisions.map((p) => (
-          <Provision key={p.ordinal} row={p} faults={withId(at.get(p.ordinal))} />
-        ))}
-      </ol>
+      <div className={parts.length > 0 ? "law-body" : undefined}>
+        {parts.length > 0 && <Contents parts={parts} />}
+        <ol className="provisions">
+          {shown.map((p) => (
+            <Provision key={p.ordinal} row={p} faults={withId(at.get(p.ordinal))} />
+          ))}
+        </ol>
+      </div>
 
       {lawLevel.length > 0 && (
         <section id="law-level" className="law-level">
           <h2>תקלות שאינן משויכות לסעיף אחד</h2>
-          <p className="lede">המקום שבו הן מופיעות בטקסט משותף לכמה סעיפים, או שאינו סעיף.</p>
+          <p className="lede">הן מופיעות בכמה סעיפים, או מחוץ לסעיפים.</p>
           <FaultNotes faults={withId(lawLevel)} />
         </section>
       )}
 
-      <LawLinks id="cites" title="חוקים שהחוק מפנה אליהם" laws={cites} empty="החוק אינו מפנה לחוקים אחרים בספר החוקים הפתוח." />
-      <LawLinks id="cited-by" title="חוקים המפנים לחוק זה" laws={citedBy} empty="אף חוק בספר החוקים הפתוח אינו מפנה לחוק זה." />
+      <LawLinks id="cites" title="חוקים שהחוק הזה מפנה אליהם" laws={cites} empty="אין הפניות לחוקים אחרים בספר." />
+      <LawLinks id="cited-by" title="חוקים שמפנים לחוק הזה" laws={citedBy} empty="אין חוקים בספר שמפנים אליו." />
 
       {publications.length > 0 && (
         <section id="publications" className="publications">

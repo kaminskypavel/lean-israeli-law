@@ -13,6 +13,5 @@ mkdirSync("generated", { recursive: true });
 writeFileSync("public/titles.json", JSON.stringify(titles));
 writeFileSync("generated/ids.json", JSON.stringify(titles.map(([id]) => id)));
 writeFileSync("public/band.svg", bandSvg(1200, 28, 9, TEAL));
-writeFileSync("public/masthead.svg", bandSvg(1200, 72, 16, TEAL, true));
 writeFileSync("public/rosette.svg", rosetteSvg(600, TEAL));
 console.log(`prebuild: ${titles.length} laws`);

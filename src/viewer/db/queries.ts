@@ -26,6 +26,16 @@ export const getStats = cache(async (): Promise<Record<string, number>> => {
   return Object.fromEntries(rows.map((r) => [r.key, JSON.parse(r.value)]));
 });
 
+/** One count of the run; a count that is missing fails the build. */
+export async function getStat(): Promise<(key: string) => number> {
+  const stats = await getStats();
+  return (key) => {
+    const v = stats[key];
+    if (typeof v !== "number") throw new Error(`meta has no number for ${key}`);
+    return v;
+  };
+}
+
 export async function queryLaw(pageid: number): Promise<Law | null> {
   const linked = { pageid: law.pageid, displayTitle: law.displayTitle, refs: citation.refs };
   const [row, provisions, faults, cites, citedBy, publications] = await Promise.all([

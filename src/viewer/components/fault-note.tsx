@@ -33,7 +33,7 @@ export function FaultNotes({ faults }: { faults: Placed[] }) {
     if (group.length === 1) return <FaultNote key={kind} {...group[0]!} />;
     return (
       <div className="fault" key={kind} data-kind={kind}>
-        <span className="fault-kind">{LABEL[kind]}</span> {faultLead(kind)}
+        <span className="fault-kind">{LABEL[kind]}</span> {faultLead(kind)}{" "}
         <ul>
           {group.map(({ fault, id }) => (
             <li key={id} id={id}>

@@ -1,8 +1,9 @@
 import { describe, expect, mock, test } from "bun:test";
 
 import { cardTitle, visual, wrap } from "./card-text";
-import { faultItem, faultLead, faultNote, faultTotals, KINDS, markSpans, placeFaults, placeLabel } from "./faults";
+import { checkTotals, faultItem, faultLead, faultNote, faultTotals, KINDS, markSpans, placeFaults, placeLabel } from "./faults";
 import { loadKnown, parsePageId } from "./ids";
+import { outline, tidy } from "./law-text";
 import { normalize, search, type TitleEntry } from "./search";
 
 describe("page ids", () => {
@@ -133,6 +134,38 @@ describe("faults", () => {
     expect(at.get(3)).toHaveLength(2);
     expect(lawLevel).toHaveLength(1);
   });
+});
+
+describe("law text", () => {
+  const depths = (text: string) => outline(text).map((l) => (l.marked ? l.depth : "-"));
+
+  test("a subsection is set in under the one that holds it", () => {
+    const text = "(א) ראש\n(1) אחת\n(2) שתיים\n(א) בתוך שתיים\n(ב) עוד\n(3) שלוש\n(א1) ראש\n(ב) ראש";
+    expect(depths(text)).toEqual([0, 1, 1, 2, 2, 1, 0, 0]);
+  });
+
+  test("a line may open two levels, and a line without a marker closes the list", () => {
+    expect(depths("(א1) (1) בעסק\n(2) הוראה\n(א) עסק\n[ראו צו]\n(ב) בסעיף זה")).toEqual([0, 1, 2, "-", 0]);
+    expect(depths("השר רשאי\n(1) אחת\n(2) שתיים\nהגדרה\n(1) אחת")).toEqual(["-", 1, 1, "-", 1]);
+  });
+
+  test("the lines cover the text", () => {
+    const text = "(א) אחת\n(1) שתיים\nשלוש";
+    expect(outline(text).map((l) => text.slice(l.at, l.end)).join("\n")).toBe(text);
+  });
+
+  test("an emptied publication history goes, its names stay", () => {
+    expect(tidy("חוקים קודמים: פקודת העתיקות: ; ; . פקודת העתיקות (חצרות): .\nחוק חדש: ; , ; .\nחוק חדש.")).toBe(
+      "חוקים קודמים: פקודת העתיקות. פקודת העתיקות (חצרות).\nחוק חדש.",
+    );
+    const law = "בתוקף סמכותי לפי סעיף 2(4) לחוק (להלן – החוק), אני מתקין: תקנות אלה;";
+    expect(tidy(law)).toBe(law);
+  });
+});
+
+test("the broken references are the three kinds, and cross references are not counted twice", () => {
+  const run: Record<string, number> = { internal: 10, external: 5, cross: 4, internal_faults: 1, external_faults: 2, cross_faults: 3 };
+  expect(checkTotals((k) => run[k]!)).toMatchObject({ checked: 15, broken: 6 });
 });
 
 describe("card text", () => {

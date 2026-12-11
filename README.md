@@ -137,9 +137,9 @@ per core, and the heaviest modules (the corpus key index, the largest laws) take
 
 ## Web viewer
 
-[`src/viewer`](src/viewer) is a Hebrew web app over the same data: a home page with the counts and the most-cited
-laws, and a page for every law with its text, its proved faults marked at their sections, and the laws it cites and
-that cite it. It is a Next.js app with Drizzle, run with [bun](https://bun.sh). It reads a sqlite file that
+[`src/viewer`](src/viewer) is a Hebrew web app over the same data: a home page with the counts, the four faults checked
+by hand and the most-cited laws, a page for every law with its text, its proved faults marked at their sections, and
+the laws it cites and that cite it, and pages about the project and its sources. It is a Next.js app with Drizzle, run with [bun](https://bun.sh). It reads a sqlite file that
 `tools/generate.py` writes in the same run as the Lean files, `data/raw/explorer.db` (not committed); the hosted
 site reads the same file from [Turso](https://turso.tech).
 
@@ -160,7 +160,9 @@ To refresh the site's data:
 1. Regenerate (see Rebuild) and prove the book: `uv run tools/build_serial.py --all`. A run that succeeds writes
    [`data/proof.json`](data/proof.json): the toolchain, the module count and a digest of every Lean source it proved.
    Commit it with the regenerated files. If the dump is new, update its date in the site footer
-   ([`src/viewer/app/layout.tsx`](src/viewer/app/layout.tsx)) and under Limits below.
+   ([`src/viewer/app/layout.tsx`](src/viewer/app/layout.tsx)), on the sources page
+   ([`src/viewer/app/references/page.tsx`](src/viewer/app/references/page.tsx)) and under Limits below, and check
+   the section links in [`src/viewer/content/checked.tsx`](src/viewer/content/checked.tsx).
 2. `uv run tools/upload_db.py`. It refuses unless the working tree is clean, the database matches
    `data/results/summary.json` and the committed Lean and results files, and `data/proof.json` matches the Lean
    sources exactly. Then it creates a new Turso database from the file (Turso cannot shrink a database, so every

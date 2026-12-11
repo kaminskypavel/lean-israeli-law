@@ -11,14 +11,20 @@ export const KINDS: { kind: FaultKind; name: string }[] = [
 export function faultNote(f: FaultLike): string {
   switch (f.kind) {
     case "internal":
-      return `הטקסט בוויקיטקסט מפנה אל "${f.shown || f.targetAnchor}", ואין עוגן כזה בחוק זה.`;
+      return `הטקסט בוויקיטקסט מפנה אל "${f.shown || f.targetAnchor}", ואין יעד כזה בחוק הזה.`;
     case "external":
       return `הטקסט בוויקיטקסט מפנה לדף "${f.targetLaw}", שאינו בספר החוקים הפתוח.`;
     case "cross":
-      return `הטקסט בוויקיטקסט מפנה אל "${f.shown || f.targetAnchor}" ב${f.targetLaw}, ואין עוגן כזה שם.`;
+      return `הטקסט בוויקיטקסט מפנה אל "${f.shown || f.targetAnchor}" ב${f.targetLaw}, ואין שם יעד כזה.`;
     case "borrowed":
-      return `ההגדרה של "${f.shown}" שאולה מ${f.targetLaw}, אך המונח לא נמצא בין ההגדרות שם. לא תמיד זו שגיאה: לעתים ההגדרה מנוסחת אחרת.`;
+      return `"${f.shown}" מוגדר כאן לפי ${f.targetLaw}, והמונח לא נמצא בין ההגדרות שם. לא תמיד זו שגיאה: לפעמים ההגדרה מנוסחת אחרת.`;
   }
+}
+
+/** The run's totals: every reference checked, and the broken ones by kind. */
+export function checkTotals(stat: (key: string) => number) {
+  const byKind = { external: stat("external_faults"), internal: stat("internal_faults"), cross: stat("cross_faults") };
+  return { checked: stat("external") + stat("internal"), broken: byKind.external + byKind.internal + byKind.cross, byKind };
 }
 
 type FaultCounts = { faultsInternal: number; faultsExternal: number; faultsCross: number; faultsBorrowed: number };
@@ -33,13 +39,13 @@ export function faultTotals(l: FaultCounts): { broken: number; borrowed: number;
 export function faultLead(kind: FaultKind): string {
   switch (kind) {
     case "internal":
-      return "הטקסט בוויקיטקסט מפנה לעוגנים האלה, ואין כאלה בחוק זה:";
+      return "הטקסט בוויקיטקסט מפנה ליעדים שאינם בחוק הזה:";
     case "external":
-      return "הטקסט בוויקיטקסט מפנה לדפים האלה, שאינם בספר החוקים הפתוח:";
+      return "הטקסט בוויקיטקסט מפנה לדפים שאינם בספר החוקים הפתוח:";
     case "cross":
-      return "הטקסט בוויקיטקסט מפנה לעוגנים האלה בחוקים אחרים, ואין כאלה שם:";
+      return "הטקסט בוויקיטקסט מפנה לחוקים אחרים, ליעדים שאינם שם:";
     case "borrowed":
-      return "ההגדרות של המונחים האלה שאולות מחוקים אחרים, אך המונח לא נמצא בין ההגדרות שם (לא תמיד זו שגיאה: לעתים ההגדרה מנוסחת אחרת):";
+      return "מונחים שמוגדרים כאן לפי חוק אחר, ולא נמצאו בין ההגדרות שם (לא תמיד זו שגיאה: לפעמים ההגדרה מנוסחת אחרת):";
   }
 }
 

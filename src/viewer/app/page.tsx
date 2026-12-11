@@ -1,17 +1,17 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { CitationMap } from "@/components/citation-map";
+import { Medallion } from "@/components/medallion";
+import { CHECKED } from "@/content/checked";
 import { FACTS } from "@/content/facts";
-import { getLaws, getMostCiting, getMostPublished, getStats, getTopCited } from "@/db/queries";
-import { faultTotals } from "@/lib/faults";
-import { num as n } from "@/lib/format";
-
-/** The short name of a law: its title up to the year or the first bracket. */
-const shortTitle = (title: string) => title.split(/,| \[| \(/)[0]!.trim();
+import { getLaws, getMostCiting, getMostPublished, getStat, getTopCited } from "@/db/queries";
+import { checkTotals, faultTotals } from "@/lib/faults";
+import { num as n, shortTitle } from "@/lib/format";
 
 export default async function Home() {
-  const [stats, top, citing, published, picked] = await Promise.all([
-    getStats(),
+  const [stat, cited, citing, published, picked] = await Promise.all([
+    getStat(),
     getTopCited(),
     getMostCiting(),
     getMostPublished(),
@@ -20,17 +20,17 @@ export default async function Home() {
   const pickedById = new Map(picked.map((l) => [l.pageid, l]));
   const missing = FACTS.filter((f) => !pickedById.has(f.pageid));
   if (missing.length) throw new Error(`content/facts.ts names unknown page ids: ${missing.map((f) => f.pageid).join(", ")}`);
-  const stat = (key: string) => {
-    const v = stats[key];
-    if (typeof v !== "number") throw new Error(`meta has no number for ${key}`);
-    return v;
-  };
-  const mostCited = top[0]!;
+  const { checked, broken, byKind } = checkTotals(stat);
+  const top = cited.slice(0, 20);
 
+  const kinds = [
+    { count: byKind.external, name: "לחוק או לדף שאינו בספר" },
+    { count: byKind.internal, name: "לסעיף שאינו באותו חוק" },
+    { count: byKind.cross, name: "לסעיף שאינו בחוק אחר" },
+  ];
   const facts = [
-    { law: mostCited, value: mostCited.citedBy, unit: "חוקים מפנים אליו", note: "החוק שהכי הרבה חוקים מפנים אליו.", fault: false },
-    { law: citing, value: citing.cites, unit: "חוקים שהוא מפנה אליהם", note: "החוק שמפנה להכי הרבה חוקים אחרים.", fault: false },
-    { law: published.law, value: published.publications, unit: "פרסומים ברשומות", note: "החוק עם הכי הרבה פרסומים ברשומות: החוק עצמו וכל תיקון שלו.", fault: false },
+    { law: citing, value: citing.cites, unit: "חוקים שהוא מפנה אליהם", note: "יותר מכל חוק אחר.", fault: false },
+    { law: published.law, value: published.publications, unit: "פרסומים ברשומות", note: "החוק המקורי וכל תיקון שלו, יותר מכל חוק אחר.", fault: false },
     ...FACTS.map((f) => {
       const law = pickedById.get(f.pageid)!;
       return { law, value: faultTotals(law).total, unit: "תקלות בטקסט", note: f.note, fault: true };
@@ -40,38 +40,75 @@ export default async function Home() {
   return (
     <main className="home">
       <section className="hero">
-        <h1>
-          <span className="numeral">{n(stat("external"))}</span>
-          <span className="claim">הפניות מחוק לחוק בספר החוקים הפתוח, וכל אחת מהן נבדקה בהוכחה ממוכנת.</span>
-        </h1>
-        <p className="lede">
-          הספר הוא ספר החוקים הפתוח של ויקיטקסט העברי. כל חוק בו הוא קובץ Lean, וההוכחה בודקת שכל הפניה מגיעה ליעד
-          שקיים בספר. ההפניות שהיעד שלהן חסר הן תקלות בטקסט שבוויקיטקסט, לא קביעה שהחוק שגוי: כדי לדעת צריך לבדוק
-          ברשומות.
-        </p>
+        <div>
+          <h1>
+            <span>
+              <b>{n(checked)}</b> הפניות נבדקו בספר החוקים.
+            </span>{" "}
+            <span className="broken">
+              <b>{n(broken)}</b> לא מובילות לשום מקום בספר.
+            </span>
+          </h1>
+          <p className="lede">
+            ספר החוקים הפתוח הוא החקיקה הישראלית בוויקיטקסט. כאן כל חוק כתוב גם ב־Lean, שפת תכנות שבודקת הוכחות, ולכל
+            הפניה הוכח אם החוק או הסעיף שהיא מזכירה נמצא בספר.
+          </p>
+          <p className="lede">
+            הפניה שבורה היא תקלה בטקסט שבוויקיטקסט. רק ברשומות אפשר לראות אם הטעות היא בחוק עצמו.
+          </p>
+        </div>
+        <Medallion laws={stat("laws")} checked={checked} broken={broken} />
       </section>
 
-      <dl className="ledger">
-        <div>
-          <dt>חוקים ותקנות</dt>
-          <dd>{n(stat("laws"))}</dd>
-        </div>
-        <div>
-          <dt>מונחים מוגדרים</dt>
-          <dd>{n(stat("definitions"))}</dd>
-        </div>
-        <div className="red">
-          <dt>הפניות לחוק או לדף שאינו בספר</dt>
-          <dd>{n(stat("external_faults"))}</dd>
-        </div>
-        <div className="red">
-          <dt>הפניות לסעיף שאינו קיים באותו חוק</dt>
-          <dd>{n(stat("internal_faults"))}</dd>
-        </div>
-      </dl>
-      <section className="map-section" aria-labelledby="map-h">
-        <h2 id="map-h">החוקים שכל השאר מפנים אליהם</h2>
-        <p className="lede">{n(top.length)} החוקים שהכי הרבה חוקים מפנים אליהם. שטח כל עיגול לפי מספר החוקים המפנים.</p>
+      <section aria-labelledby="kinds-h">
+        <h2 id="kinds-h">{n(broken)} ההפניות השבורות, לפי סוג</h2>
+        <dl className="kinds" style={{ "--cols": kinds.map((k) => `${k.count}fr`).join(" ") } as CSSProperties}>
+          {kinds.map((k) => (
+            <div key={k.name} style={{ "--share": `${(k.count / kinds[0]!.count) * 100}%` } as CSSProperties}>
+              <dt>{k.name}</dt>
+              <dd>{n(k.count)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="checked" aria-labelledby="checked-h">
+        <h2 id="checked-h">ארבע מהן, בבדיקה ידנית</h2>
+        <p className="lede">כל אחת הושוותה לעותקים אחרים של אותו חוק.</p>
+        <ul className="checked">
+          {CHECKED.map((c) => (
+            <li key={c.pageid}>
+              <span className="jump" aria-hidden="true">
+                <bdi>{c.from}</bdi>
+                <svg viewBox="0 0 40 12" preserveAspectRatio="xMinYMid meet">
+                  <path d="M40 6H14" />
+                  <path className="cross" d="M2 2l8 8M10 2l-8 8" />
+                </svg>
+                <bdi>{c.to}</bdi>
+              </span>
+              <div>
+                <h3>
+                  {/* a full page load: the router's own scroll misses a section inside a long law */}
+                  <a href={`/law/${c.pageid}#p-${c.ordinal}`}>{c.law}</a>
+                </h3>
+                <p>
+                  {c.before}
+                  <mark>{c.target}</mark>
+                  {c.after}
+                </p>
+              </div>
+              <div className="verdict">
+                <strong>{c.verdict}</strong>
+                <p>{c.evidence}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="map-h">
+        <h2 id="map-h">{n(top.length)} החוקים שמפנים אליהם הכי הרבה</h2>
+        <p className="lede">השטח של כל עיגול והמספר ברשימה: כמה חוקים מפנים אליו.</p>
         <div className="map-grid">
           <CitationMap laws={top} />
           <ol className="map-index">
@@ -88,7 +125,7 @@ export default async function Home() {
       </section>
 
       <section className="facts" aria-labelledby="facts-h">
-        <h2 id="facts-h">מן הספר</h2>
+        <h2 id="facts-h">עוד מהספר</h2>
         <ul>
           {facts.map((f) => (
             <li key={`${f.law.pageid}-${f.unit}`} className={f.fault ? "fault-fact" : undefined}>
