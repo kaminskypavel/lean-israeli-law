@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Portrait } from "@/components/portrait";
 import { getStat } from "@/db/queries";
 import { checkTotals } from "@/lib/faults";
 import { num as n } from "@/lib/format";
@@ -14,16 +13,16 @@ export default async function About() {
   const { checked, broken } = checkTotals(stat);
   return (
     <main className="leaf">
-      <div className="leaf-head">
+      <h1>על הפרויקט</h1>
+      <section>
+        <h2>מה יש כאן</h2>
         <div>
-          <h1>על הפרויקט</h1>
           <p>
             {n(stat("laws"))} חוקים ותקנות מספר החוקים הפתוח, החקיקה הישראלית בוויקיטקסט. בדף של כל חוק: הנוסח, החוקים
             שהוא מפנה אליהם, החוקים שמפנים אליו, וההפניות השבורות שנמצאו בו.
           </p>
         </div>
-        <Portrait clip="reader" label="דמות מצוירת קוראת בעיתון" />
-      </div>
+      </section>
       <section>
         <h2>מה נבדק</h2>
         <div>
