@@ -10,8 +10,10 @@ the book does not hold.** It follows [lean-us-law](https://github.com/lexifina/l
 [lexifina/global-law](https://github.com/lexifina/global-law): the world's law in git, one commit per law taking
 effect, with an Israel corpus built from the same Wikisource text.
 
+**Browse it in Hebrew: [lean-israeli-law.vercel.app](https://lean-israeli-law.vercel.app)**
+
 > **Not the official text of Israeli law, and not legal advice.** The official text is the one published in
-> Reshumot (רשומות). This is the Wikisource text as of 2026-12-01, checked by machine only.
+> Reshumot (רשומות). This is the Wikisource text as of 2026-12-01, checked by machine; a person has checked only [four faults](#checked-by-hand).
 
 ## What the kernel checks
 
@@ -178,7 +180,7 @@ with `CRON_SECRET` to keep it active; if it was archived anyway, `turso group un
   where. It does not know what a provision requires, permits or computes.
 - **The Wikisource text.** Tables are kept as rows of cells, formulas as their TeX source; images are left out.
 - **One snapshot.** The dump of 2026-12-01; each law file names its Wikisource revision.
-- **Checked by machine only.** No lawyer has reviewed it.
+- **Checked by machine.** A person has checked four faults. No lawyer has reviewed it.
 
 ## License
 
