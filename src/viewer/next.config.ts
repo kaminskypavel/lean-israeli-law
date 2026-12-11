@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   turbopack: { root: import.meta.dirname },
   serverExternalPackages: ["libsql", "@libsql/client"],
   // card routes read the Hebrew font from disk
-  outputFileTracingIncludes: { "/**/opengraph-image*": ["./assets/fonts/Alef-Bold.ttf"] },
+  outputFileTracingIncludes: { "/**/opengraph-image*": ["./assets/fonts/Alef-Bold.ttf", "./assets/fonts/FrankRuhlLibre-Black.ttf"] },
 };
 
 export default nextConfig;

@@ -38,16 +38,6 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
     ],
   },
   {
-    title: "פרויקטים דומים",
-    entries: [
-      { name: "lean-us-law", href: "https://github.com/lexifina/lean-us-law", note: "החקיקה הפדרלית והמדינתית בארצות הברית. הפרויקט הזה הולך בעקבותיו." },
-      { name: "lean-canadian-law", href: "https://github.com/richardsondx/lean-canadian-law", note: "החקיקה הפדרלית בקנדה, באנגלית ובצרפתית." },
-      { name: "lean-dutch-law", href: "https://github.com/degrootruben/lean-dutch-law", note: "החקיקה הארצית בהולנד." },
-      { name: "lean-law-map", href: "https://github.com/lszoszk/lean-law-map", note: "מפה של פרויקטים שכותבים חוקים ב־Lean." },
-      { name: "global-law", href: "https://github.com/lexifina/global-law", note: "חוקים מכל העולם ב־git, כולל ישראל." },
-    ],
-  },
-  {
     title: "רישיונות",
     entries: [
       { name: "CC BY-SA 4.0", href: license, note: "הטקסט של החוקים וכל קובץ שנוצר ממנו." },

@@ -9,9 +9,10 @@ export const alt = "ספר החוקים הפתוח, נבדק בהוכחה ממו
 export default async function Image() {
   const stat = await getStat();
   const { checked, broken } = checkTotals(stat);
-  return card("כל הפניה נבדקה בהוכחה ממוכנת", "ספר החוקים הפתוח", [
-    { value: stat("laws"), label: "חוקים ותקנות" },
-    { value: checked, label: "הפניות נבדקו" },
-    { value: broken, label: "לא מובילות לשום מקום", accent: true },
-  ]);
+  return card({
+    kicker: "ספר החוקים הפתוח, נבדק בהוכחה ממוכנת",
+    figure: broken,
+    title: "הפניות בספר\nלא מובילות לשום מקום",
+    seal: { value: stat("laws"), label: "חוקים ותקנות", share: broken / checked },
+  });
 }

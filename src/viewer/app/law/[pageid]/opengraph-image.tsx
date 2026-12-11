@@ -14,10 +14,10 @@ export default async function Image({ params }: { params: Promise<{ pageid: stri
   const law = await getLawRow((await params).pageid);
   if (!law) return new Response("לא נמצא", { status: 404 });
   const faults = faultTotals(law).total;
-  return card("ספר החוקים הפתוח", law.displayTitle, [
-    { value: law.cites, label: "חוקים שהוא מפנה אליהם" },
-    { value: law.citedBy, label: "חוקים מפנים אליו" },
-    // shown only when above zero: a card never implies a law is free of errors
-    ...(faults > 0 ? [{ value: faults, label: "תקלות בטקסט", accent: true }] : []),
-  ]);
+  const cites = { value: law.cites, label: "חוקים שהוא מפנה אליהם" };
+  const citedBy = { value: law.citedBy, label: "חוקים מפנים אליו" };
+  // faults show only when above zero: a card never implies a law is free of errors
+  return faults > 0
+    ? card({ kicker: "ספר החוקים הפתוח", title: law.displayTitle, seal: { value: faults, label: "תקלות בטקסט", accent: true }, stats: [citedBy, cites] })
+    : card({ kicker: "ספר החוקים הפתוח", title: law.displayTitle, seal: citedBy, stats: [cites] });
 }

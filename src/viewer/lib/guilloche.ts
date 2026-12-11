@@ -47,6 +47,13 @@ export function rosetteSvg(size: number, stroke: string): string {
   return svg(size, size, stroke, 0.55, 0.6, paths);
 }
 
+/** The share of a ring between two radii, drawn to scale as a wedge pointing left (angle PI) or right (0). */
+export function wedge(c: number, inner: number, outer: number, share: number, angle = 0): string {
+  const half = share * Math.PI;
+  const at = (r: number, a: number) => `${f(c + r * Math.cos(angle + a))} ${f(c + r * Math.sin(angle + a))}`;
+  return `M${at(inner, -half)}L${at(outer, -half)}A${outer} ${outer} 0 0 1 ${at(outer, half)}L${at(inner, half)}Z`;
+}
+
 function svg(w: number, h: number, stroke: string, width: number, opacity: number, paths: string[]): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-opacity="${opacity}">${paths.join("")}</svg>`;
 }

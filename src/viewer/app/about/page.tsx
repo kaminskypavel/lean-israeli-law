@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Portrait } from "@/components/portrait";
 import { getStat } from "@/db/queries";
 import { checkTotals } from "@/lib/faults";
 import { num as n } from "@/lib/format";
-import { repository, website } from "@/lib/links";
+import { repository } from "@/lib/links";
 
 export const metadata: Metadata = { title: "על הפרויקט" };
 
@@ -13,31 +14,16 @@ export default async function About() {
   const { checked, broken } = checkTotals(stat);
   return (
     <main className="leaf">
-      <h1>על הפרויקט</h1>
-      <section>
-        <h2>מי בנה</h2>
+      <div className="leaf-head">
         <div>
-          <p>
-            פרויקט של{" "}
-            <a href={website} className="owner">
-              <bdi>Pavel Kaminsky</bdi>
-            </a>
-            , שנבנה עם Claude כניסוי.
-          </p>
-          <p>
-            מצאתם טעות? <a href={`${repository}/issues`}>כתבו ב־GitHub</a>.
-          </p>
-        </div>
-      </section>
-      <section>
-        <h2>מה יש כאן</h2>
-        <div>
+          <h1>על הפרויקט</h1>
           <p>
             {n(stat("laws"))} חוקים ותקנות מספר החוקים הפתוח, החקיקה הישראלית בוויקיטקסט. בדף של כל חוק: הנוסח, החוקים
             שהוא מפנה אליהם, החוקים שמפנים אליו, וההפניות השבורות שנמצאו בו.
           </p>
         </div>
-      </section>
+        <Portrait clip="reader" label="דמות מצוירת קוראת בעיתון" />
+      </div>
       <section>
         <h2>מה נבדק</h2>
         <div>
@@ -67,6 +53,9 @@ export default async function About() {
             <Link href="/#checked">ארבע הפניות נבדקו ידנית</Link>.
           </p>
           <p>הפניה שבורה היא תקלה בטקסט שבוויקיטקסט. רק ברשומות אפשר לראות אם הטעות היא בחוק עצמו.</p>
+          <p>
+            מצאתם טעות? <a href={`${repository}/issues`}>כתבו ב־GitHub</a>.
+          </p>
         </div>
       </section>
     </main>

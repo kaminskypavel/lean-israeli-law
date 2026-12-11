@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const PAGES = [
   ["/about", "על הפרויקט"],
   ["/references", "מקורות"],
+  ["/author", "אודות"],
 ] as const;
 
 export function Nav() {
