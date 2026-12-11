@@ -4,8 +4,9 @@
 
 Israel's consolidated law book, the Open Law Book (ספר החוקים הפתוח) of Hebrew Wikisource, as Lean 4 values:
 <!-- laws --> 6,204 laws and regulations, each with its text, its defined terms and its amendment notes, and
-kernel-checked proofs of which of its references resolve. It follows lean-us-law and lean-canadian-law: the law
-as data, checked by the Lean kernel. For the law's history over time, see
+kernel-checked proofs of which of its references resolve: **264,846 references checked, 1,346 point to something
+the book does not hold.** It follows [lean-us-law](https://github.com/lexifina/lean-us-law) and
+[lean-canadian-law](https://github.com/richardsondx/lean-canadian-law): the law as data, checked by the Lean kernel. For the law's history over time, see
 [lexifina/global-law](https://github.com/lexifina/global-law): the world's law in git, one commit per law taking
 effect, with an Israel corpus built from the same Wikisource text.
 
@@ -50,6 +51,23 @@ wiki markup, a page Wikisource does not have yet, or an error in the law itself;
 A borrowed definition "not found in the cited law's definitions" is not always an error either: the cited law may
 define the term inline in a later section, or only use it without defining it, or the term may be missing from the
 Wikisource text.
+
+### Checked by hand
+
+Four of the faults, compared with other published copies of the same law. One is in the law itself, two are typos in
+the Wikisource copy, and on one the copies disagree:
+
+| Law | Cites | Other copies | Verdict |
+|---|---|---|---|
+| Business Licensing Law, s. 8א1(א)(4) | Planning and Building Law, s. 203א | [Nevo](https://www.nevo.co.il/law_html/law00/74267.htm) also says 203א; [Reshumot](https://www.gov.il/BlobFolder/reports/the_planning_and_building_law_chapter_ten/he/The_Planning_and_Building_Law_Chapter_Ten.pdf) has the definition in s. 203 | An error in the law |
+| Prevention of Sexual Harassment Law, s. 3(א)(6)(ב) | Penal Law, s. 37א | [Nevo](https://www.nevo.co.il/law_html/law00/72507.htm) and the [National Insurance Institute](https://www.btl.gov.il/Laws1/02_0131_000000.pdf) say 347א | A Wikisource typo |
+| Combating Criminal Organizations Law, first schedule | Penal Law, s. 412ד(א) | [Nevo](https://www.nevo.co.il/law_html/law00/73701.htm) and [gov.il](https://www.gov.il/BlobFolder/dynamiccollectorresultitem/traf923/he/Law%20on%20Combating%20Criminal%20Organizations.pdf) say 413ד(א) | A Wikisource typo |
+| Income Tax Ordinance, s. 187(ד) | s. 59א(א) | [Nevo](https://www.nevo.co.il/law_html/law00/84255.htm) says 159א(א); the [National Insurance Institute](https://www.btl.gov.il/Laws1/02_0103_000000.pdf) says 59א(א) | Open: needs Reshumot |
+
+### Why Lean and not a script?
+
+A script could find the same faults. In Lean, the list of faults is a theorem about the law: nobody, person or model,
+can change the law or the list without a proof failing.
 
 ## Browse the law book
 

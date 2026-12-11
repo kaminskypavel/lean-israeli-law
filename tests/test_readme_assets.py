@@ -29,6 +29,8 @@ class ReadmeAssetsTest(unittest.TestCase):
             readme = f.read()
         for key, value in re.findall(r"<!-- (\S+) -->\s*([\d,]+)", readme):
             self.assertEqual(int(value.replace(",", "")), summary[key], key)
+        for keys in (("internal", "external"), ("internal_faults", "external_faults", "cross_faults")):
+            self.assertIn(f"{sum(summary[k] for k in keys):,}", readme)
 
 
 if __name__ == "__main__":
