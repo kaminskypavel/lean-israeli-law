@@ -72,8 +72,8 @@ def pipeline(D, c):
     return svg(124, "How the law book is checked",
                f"{n(D['laws'])} Wikisource laws go through generate.py ({n(D['provisions'])} provisions, "
                f"{n(refs(D))} references) into one Lean module per law; the Lean kernel proves, with decide +kernel, "
-               f"the exact list of references that do not resolve ({n(ref_faults(D))}) and of borrowed "
-               f"definitions not found in the cited law ({n(D['borrowed_faults'])}).",
+               f"which references do not resolve ({n(ref_faults(D))} point nowhere) and which borrowed "
+               f"definitions are not found in the cited law ({n(D['borrowed_faults'])}).",
                "".join(out))
 
 
@@ -89,8 +89,8 @@ def faults(D, c):
     """Fault counts by kind, one shared scale."""
     rows = [
         ("Inside a law", "cites its own missing anchor", D["internal_faults"], f"of {n(D['internal'])} references", None, "fault"),
-        ("Law to page", "cites a page not in the corpus", D["external_faults"], f"of {n(D['external'])} references",
-         f"{n(D['external_no-such-page'])} to no page at all", "fault"),
+        ("Law to page", "cites a page that does not exist", D["external_faults"], f"of {n(D['external'])} references",
+         None, "fault"),
         ("Law to section", "cites a section the law lacks", D["cross_faults"], f"of {n(D['cross'])} references", None, "fault"),
         ("Borrowed definition", "term not in the cited law's list", D["borrowed_faults"],
          f"of {n(D['borrowed'])} borrowed", "not always an error", "none"),

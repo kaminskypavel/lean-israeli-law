@@ -297,7 +297,11 @@ def analyze(laws, all_titles):
             pos.setdefault(d[1], i)
         o["def_pos"] = pos
 
-    rows = {k: [] for k in ("internal", "external", "cross", "borrowed", "url")}
+    # Not every target the book lacks is a fault. The page can be elsewhere on Wikisource, or the
+    # book's page can be a bare link to the official site that publishes the text (no title template).
+    off_site = {l["title"] for l in laws if "{{ח:כותרת" not in l["wikitext"]}
+
+    rows = {k: [] for k in ("internal", "external", "cross", "borrowed", "elsewhere", "url")}
     stats = collections.Counter()
     for title, o in out.items():
         apos, n_anchors = o["anchor_pos"], len(o["anchors"])
@@ -331,9 +335,10 @@ def analyze(laws, all_titles):
             if hit is None:
                 ext_refs.append((site, law, bisect.bisect_left(keys, law)))  # where it would sort
                 ext_faults.append((site, law))
-                kind = "page-outside-open-law-book" if law in all_titles else "no-such-page"
-                rows["external"].append([title, site, law, kind])
-                stats[f"external_{kind}"] += 1
+                if law in all_titles:
+                    rows["elsewhere"].append([title, site, law, "", "other-wikisource-page"])
+                else:
+                    rows["external"].append([title, site, law, "no-such-page"])
                 continue
             target_title, red_anchor = hit
             ext_refs.append((site, target_title, key_pos[target_title]))
@@ -346,7 +351,10 @@ def analyze(laws, all_titles):
                 stats["cross"] += 1
                 if p == len(out[target_title]["anchors"]):
                     cross_faults.append((site, target_title, a))
-                    rows["cross"].append([title, site, target_title, anchor])
+                    if target_title in off_site:
+                        rows["elsewhere"].append([title, site, target_title, anchor, "text-on-official-site"])
+                    else:
+                        rows["cross"].append([title, site, target_title, anchor])
         borrows, borrow_faults = [], []
         for site, key, term, law, anchor in o["doc"]["borrows"]:
             hit = resolve.get(norm(law))
@@ -359,7 +367,10 @@ def analyze(laws, all_titles):
             stats["borrowed"] += 1
             if p == len(target["doc"]["definitions"]):
                 borrow_faults.append((site, hit[0], key))
-                rows["borrowed"].append([title, site, term, hit[0], anchor])
+                if hit[0] in off_site:
+                    rows["elsewhere"].append([title, site, hit[0], term, "text-on-official-site"])
+                else:
+                    rows["borrowed"].append([title, site, term, hit[0], anchor])
         o.update(int_refs=int_refs, int_faults=int_faults, ext_refs=ext_refs, ext_faults=ext_faults,
                  cross=cross, cross_faults=cross_faults, borrows=borrows, borrow_faults=borrow_faults)
 
@@ -371,6 +382,7 @@ def analyze(laws, all_titles):
     stats["external_faults"] = len(rows["external"])
     stats["cross_faults"] = len(rows["cross"])
     stats["borrowed_faults"] = len(rows["borrowed"])
+    stats["elsewhere"] = len(rows["elsewhere"])
     return keys, out, rows, dict(sorted(stats.items()))
 
 
@@ -401,6 +413,7 @@ def write_results(rows, stats):
         ("faults-external.csv", ["law", "site", "cited_page", "kind"], "external"),
         ("faults-cross.csv", ["law", "site", "cited_law", "cited_anchor"], "cross"),
         ("faults-borrowed.csv", ["law", "site", "term", "cited_law", "cited_anchor"], "borrowed"),
+        ("refs-elsewhere.csv", ["law", "site", "cited_page", "cited_anchor_or_term", "kind"], "elsewhere"),
         ("url-and-interwiki-refs.csv", ["law", "site", "target"], "url"),
     ]:
         with open(f"{RESULTS}/{name}", "w", newline="") as f:

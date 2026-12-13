@@ -105,17 +105,22 @@ def placement(provisions):
     return at
 
 
-def fault_rows(o, rows, pageid_of):
-    """The law's proved faults, each with the CSV row written beside it for display."""
+def fault_rows(o, rows, pageid_of, elsewhere):
+    """The law's proved faults, each with the CSV row written beside it for display,
+    without the ones whose target is a page kept elsewhere (refs-elsewhere.csv)."""
     at = placement(o["doc"]["provisions"])
     pid = o["law"]["pageid"]
+
+    def kept(faults):
+        return [f for f in faults if f[1] not in elsewhere]
+
     for (site, anchor), row in zip(o["int_faults"], rows["internal"], strict=True):
         yield pid, "internal", site, at(site, row[2]), "", None, anchor, row[2]
-    for (site, law), row in zip(o["ext_faults"], rows["external"], strict=True):
+    for (site, law), row in zip(kept(o["ext_faults"]), rows["external"], strict=True):
         yield pid, "external", site, at(site, row[2]), law, None, "", row[2]
-    for (site, law, anchor), row in zip(o["cross_faults"], rows["cross"], strict=True):
+    for (site, law, anchor), row in zip(kept(o["cross_faults"]), rows["cross"], strict=True):
         yield pid, "cross", site, at(site, row[3]), law, pageid_of[law], anchor, row[3]
-    for (site, law, key), row in zip(o["borrow_faults"], rows["borrowed"], strict=True):
+    for (site, law, key), row in zip(kept(o["borrow_faults"]), rows["borrowed"], strict=True):
         yield pid, "borrowed", site, at(site, row[2], by_row=True), law, pageid_of[law], key, row[2]
 
 
@@ -126,6 +131,7 @@ def write_export(out, rows, stats, path, digest):
     for kind, table in rows.items():
         for row in table:
             by_law[row[0]][kind].append(row)
+    elsewhere = {row[2] for row in rows["elsewhere"]}
 
     pairs = collections.Counter()
     for o in laws:
@@ -149,18 +155,18 @@ def write_export(out, rows, stats, path, digest):
     with db:
         for o in laws:
             pid, doc = o["law"]["pageid"], o["doc"]
-            n = {k: len(o[k]) for k in ("int_faults", "ext_faults", "cross_faults", "borrow_faults")}
+            faults = list(fault_rows(o, by_law[o["law"]["title"]], pageid_of, elsewhere))
+            n = collections.Counter(f[1] for f in faults)
             db.execute("INSERT INTO law VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (pid, o["law"]["title"], o["title"], o["year"], o["law"]["revid"],
                         o["law"]["timestamp"], len(doc["provisions"]), cites[pid], cited_by[pid],
-                        n["int_faults"], n["ext_faults"], n["cross_faults"], n["borrow_faults"]))
+                        n["internal"], n["external"], n["cross"], n["borrowed"]))
             db.executemany("INSERT INTO provision VALUES (?,?,?,?,?,?,?,?)",
                            [(pid, i, p["kind"], p["anchor"], p["number"], p["heading"], p["amendment"],
                              p["text"]) for i, p in enumerate(doc["provisions"])])
             db.executemany("INSERT INTO publication VALUES (?,?,?,?,?)",
                            [(pid, i, *pub) for i, pub in enumerate(doc["publications"])])
-            db.executemany("INSERT INTO fault VALUES (?,?,?,?,?,?,?,?)",
-                           fault_rows(o, by_law[o["law"]["title"]], pageid_of))
+            db.executemany("INSERT INTO fault VALUES (?,?,?,?,?,?,?,?)", faults)
         db.executemany("INSERT INTO citation VALUES (?,?,?)",
                        [(s, d, n) for (s, d), n in sorted(pairs.items())])
         top = sorted(laws, key=lambda o: (-cited_by[o["law"]["pageid"]], o["law"]["title"]))[:TOP]

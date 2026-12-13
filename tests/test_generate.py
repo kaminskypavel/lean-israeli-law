@@ -1,6 +1,9 @@
+import contextlib
 import os
 import re
+import sqlite3
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.abspath("tools"))
@@ -75,6 +78,30 @@ class GenerateTest(unittest.TestCase):
         page = LAW_X.replace("מי שמועסק בשכר", "ראו {{ח:חיצוני|חוק X\u200f|חוק X}}")
         _, _, rows, stats = generate.analyze([law(1, "חוק A", page), law(2, "חוק X", LAW_X)], set())
         self.assertEqual((stats["external"], stats["external_faults"]), (1, 0))
+
+    def test_target_kept_elsewhere_is_proved_absent_but_no_fault(self):
+        # a Wikisource page outside the book, and a book page that only links to the official site
+        order = "{{ח:התחלה}}\n{{ח:חיצוני|https://example.org/order|'''צו Z''' מפורסם באתר המשרד}}.\n{{ח:סוף}}"
+        page = LAW_X.replace("מי שמועסק בשכר", "כהגדרתו ב{{ח:חיצוני|צו Z#סעיף 2|סעיף 2 לצו Z}}, לפי "
+                             "{{ח:חיצוני|אוסף הכרזות|הכרזה}}")
+        laws = [law(2, "חוק X", page), law(3, "צו Z", order)]
+        keys, out, rows, stats = generate.analyze(laws, {"אוסף הכרזות"})
+        self.assertEqual([r[2:] for r in rows["elsewhere"]],
+                         [["צו Z", "סעיף 2", "text-on-official-site"],
+                          ["אוסף הכרזות", "", "other-wikisource-page"],
+                          ["צו Z", "עובד", "text-on-official-site"]])
+        self.assertEqual([stats[k] for k in ("external_faults", "cross_faults", "borrowed_faults", "elsewhere")],
+                         [0, 0, 0, 3])
+        # the theorem still says what the kernel proves: the name is not in the book's index
+        self.assertIn('externalFaults keys law_2 = [\n    ("סעיף 1", "אוסף הכרזות")\n  ]',
+                      generate.law_module(out["חוק X"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "x.db")
+            generate.export_db.write_export(out, rows, stats, path, "d")
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM fault").fetchone(), (0,))
+                self.assertEqual(db.execute("SELECT faults_external, faults_cross, faults_borrowed FROM law "
+                                            "WHERE pageid = 2").fetchone(), (0, 0, 0))
 
     def test_title_cannot_close_its_doc_comment(self):
         page = LAW_X.replace("חוק X, התשפ״ז–2026", "חוק X -/ #eval 1 /-- y -/-")

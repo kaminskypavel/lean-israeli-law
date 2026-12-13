@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.abspath("tools"))
 import readme_assets  # noqa: E402
 
 FIXTURE = {"laws": 11, "provisions": 2222, "internal": 3333, "internal_faults": 44,
-           "external": 5555, "external_faults": 66, "external_no-such-page": 61,
+           "external": 5555, "external_faults": 66,
            "cross": 7777, "cross_faults": 88, "borrowed": 999, "borrowed_faults": 123}
 
 
@@ -19,7 +19,7 @@ class ReadmeAssetsTest(unittest.TestCase):
         bars = readme_assets.faults(FIXTURE, c)
         for v in ("11 laws", "2,222 provisions", "8,888 references", "198 broken refs", "123 unmatched terms"):
             self.assertIn(v, pipe)
-        for v in ("44", "3,333", "66", "5,555", "61", "88", "7,777", "123", "999"):
+        for v in ("44", "3,333", "66", "5,555", "88", "7,777", "123", "999"):
             self.assertIn(v, bars)
 
     def test_readme_numbers_match_the_summary(self):

@@ -4,8 +4,8 @@
 
 Israel's consolidated law book, the Open Law Book (ספר החוקים הפתוח) of Hebrew Wikisource, as Lean 4 values:
 <!-- laws --> 6,204 laws and regulations, each with its text, its defined terms and its amendment notes, and
-kernel-checked proofs of which of its references resolve: **264,846 references checked, 1,346 point to something
-the book does not hold.** It follows [lean-us-law](https://github.com/lexifina/lean-us-law) and
+kernel-checked proofs of which of its references resolve: **264,846 references checked, 1,287 point nowhere
+in the book.** It follows [lean-us-law](https://github.com/lexifina/lean-us-law) and
 [lean-canadian-law](https://github.com/richardsondx/lean-canadian-law): the law as data, checked by the Lean kernel. For the law's history over time, see
 [lexifina/global-law](https://github.com/lexifina/global-law): the world's law in git, one commit per law taking
 effect, with an Israel corpus built from the same Wikisource text.
@@ -32,7 +32,7 @@ theorem law_8989_internal : internalFaults law_8989 = [
 ```
 
 Section 187 cites a section 59א that the Wikisource text does not have. If anyone edits the list, or the law,
-the proof fails. Every count below is the length of such proved lists, and every fault in them is proved absent,
+the proof fails. Every fault counted below is in such a proved list, and is proved absent,
 not just misplaced: the kernel searches the law's whole anchor list, and a cited law name must sort between two
 neighbors of the corpus key index, whose order is itself proved (`keys_sorted` in `src/Book/Index.lean`).
 
@@ -44,15 +44,20 @@ neighbors of the corpus key index, whose order is itself proved (`keys_sorted` i
 | Check | Checked | Not found | List |
 |---|--:|--:|---|
 | A reference to an anchor of the same law (`{{ח:פנימי}}`) | <!-- internal --> 141,229 | <!-- internal_faults --> 450 | [faults-internal.csv](data/results/faults-internal.csv) |
-| A reference to another law (`{{ח:חיצוני}}`) | <!-- external --> 123,617 | <!-- external_faults --> 617 | [faults-external.csv](data/results/faults-external.csv) |
-| A reference to a section of another law | <!-- cross --> 68,830 | <!-- cross_faults --> 279 | [faults-cross.csv](data/results/faults-cross.csv) |
-| A definition borrowed from another law ("כהגדרתו בחוק...") | <!-- borrowed --> 11,931 | <!-- borrowed_faults --> 4,252 | [faults-borrowed.csv](data/results/faults-borrowed.csv) |
+| A reference to another law (`{{ח:חיצוני}}`) | <!-- external --> 123,617 | <!-- external_faults --> 598 | [faults-external.csv](data/results/faults-external.csv) |
+| A reference to a section of another law | <!-- cross --> 68,830 | <!-- cross_faults --> 239 | [faults-cross.csv](data/results/faults-cross.csv) |
+| A definition borrowed from another law ("כהגדרתו בחוק...") | <!-- borrowed --> 11,931 | <!-- borrowed_faults --> 4,239 | [faults-borrowed.csv](data/results/faults-borrowed.csv) |
 
 These are faults in the Wikisource text, not claims that a law is wrong. A broken reference can be a slip in the
 wiki markup, a page Wikisource does not have yet, or an error in the law itself; telling them apart needs Reshumot.
 A borrowed definition "not found in the cited law's definitions" is not always an error either: the cited law may
 define the term inline in a later section, or only use it without defining it, or the term may be missing from the
 Wikisource text.
+
+The proved lists also hold <!-- elsewhere --> 72 entries that are not faults and are not counted: the text exists, outside
+the book. Either the cited page is elsewhere on Wikisource (the declarations of places of detention), or the book's page
+is only a link to the official site that publishes the text (the import orders, the customs tariff). They are in
+[refs-elsewhere.csv](data/results/refs-elsewhere.csv).
 
 ### Checked by hand
 

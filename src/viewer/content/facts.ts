@@ -2,9 +2,4 @@
 // The numbers on each card come from the database; the build fails on an unknown id.
 // app/page.tsx shows two more cards before these, ranked from the data (most citing,
 // most published), so they can change with every refresh.
-export const FACTS: { pageid: number; note: string }[] = [
-  {
-    pageid: 2000,
-    note: "סעיף 7 מפנה לדף \"הכרזות על מקום מעצר\", שאינו בספר החוקים הפתוח.",
-  },
-];
+export const FACTS: { pageid: number; note: string }[] = [];
